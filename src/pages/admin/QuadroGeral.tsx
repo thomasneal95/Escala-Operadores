@@ -42,10 +42,12 @@ export function QuadroGeral({
   const quadro = montarQuadroGeral(linhas, ops, taxa);
   const { operacoes, comTaxa, valorInfo, valorTnt, valorOperacao, total } = quadro;
 
-  // Quem está com o acesso encerrado e já foi pago neste mês sai da lista
-  // (dá para mostrar de novo pelo aviso). Os totais acompanham a lista.
+  // Quem está com o acesso encerrado e já foi pago neste mês (em Pagamentos
+  // ou pelo acerto de desligamento) sai da lista (dá para mostrar de novo
+  // pelo aviso). Os totais acompanham a lista.
   const inativos = new Set(ops.colaboradores.filter((c) => !c.ativo).map((c) => `c:${c.id}`));
-  const encerrados = quadro.lista.filter((l) => inativos.has(l.chave) && pagamentos.has(l.chave));
+  const jaPago = (l: LinhaGeral) => pagamentos.has(l.chave) || l.tnt.some((t) => t.ja_pago !== 0);
+  const encerrados = quadro.lista.filter((l) => inativos.has(l.chave) && jaPago(l));
   const lista = mostrarEncerrados ? quadro.lista : quadro.lista.filter((l) => !encerrados.includes(l));
   const soma = (f: (l: LinhaGeral) => number) => lista.reduce((s, l) => s + f(l), 0);
 
