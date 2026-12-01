@@ -13,7 +13,7 @@ import { diaReal } from '../../../supabase/functions/_shared/calculoFechamento';
 
 // Nome da operação que já existia no site (base de FTDs, equipes, FDS,
 // infoprodutos). As demais são cadastradas em "+ Operação".
-export const OPERACAO_PRINCIPAL = 'TNT';
+export const OPERACAO_PRINCIPAL = 'Worbit';
 
 export type ModoDivisao = 'individual' | 'equipe' | 'sem_pagamento';
 

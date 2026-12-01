@@ -70,7 +70,7 @@ export function NovaOperacao({ ops, onCriada }: { ops: OutrasOperacoes; onCriada
     <div className="max-w-xl">
       <h2 className="font-display text-lg font-semibold text-tinta">Nova operação</h2>
       <p className="mt-1 text-sm text-slate-500">
-        Crie uma operação para cada frente além da TNT. Ela ganha uma aba própria aqui no comissionamento, com
+        Crie uma operação para cada frente além da Worbit. Ela ganha uma aba própria aqui no comissionamento, com
         base e fechamento separados, e entra no Quadro geral.
       </p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -240,7 +240,7 @@ function FechamentoOperacao({
       </div>
 
       <p className="mt-3 text-sm text-slate-500">
-        A planilha segue o mesmo formato da base da TNT (Operador, Etapa ou Status, Data e Hora). Enviar de
+        A planilha segue o mesmo formato da base da Worbit (Operador, Etapa ou Status, Data e Hora). Enviar de
         novo substitui só os meses que vierem no arquivo, só nesta operação. Vendas "Rejeitado" não contam.
       </p>
 
