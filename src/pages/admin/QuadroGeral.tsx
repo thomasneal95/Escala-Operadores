@@ -4,6 +4,7 @@ import type { LinhaFechamento } from '../../features/schedules/useFechamentoMens
 import type { useOutrasOperacoes } from '../../features/operacoes/useOutrasOperacoes';
 import { OPERACAO_PRINCIPAL } from '../../features/operacoes/calculoOperacoes';
 import { montarQuadroGeral, type LinhaGeral, type ParteOperacao } from '../../features/operacoes/quadroGeral';
+import { usePagamentos } from '../../features/operacoes/usePagamentos';
 
 type OutrasOperacoes = ReturnType<typeof useOutrasOperacoes>;
 
@@ -35,8 +36,17 @@ export function QuadroGeral({
   const toast = useToast();
   const [aberta, setAberta] = useState<string | null>(null);
   const [capturando, setCapturando] = useState(false);
+  const [mostrarEncerrados, setMostrarEncerrados] = useState(false);
   const imagem = useRef<HTMLDivElement>(null);
-  const { operacoes, lista, comTaxa, valorInfo, valorTnt, valorOperacao, total } = montarQuadroGeral(linhas, ops, taxa);
+  const { pagamentos } = usePagamentos(mes);
+  const quadro = montarQuadroGeral(linhas, ops, taxa);
+  const { operacoes, comTaxa, valorInfo, valorTnt, valorOperacao, total } = quadro;
+
+  // Quem está com o acesso encerrado e já foi pago neste mês sai da lista
+  // (dá para mostrar de novo pelo aviso). Os totais acompanham a lista.
+  const inativos = new Set(ops.colaboradores.filter((c) => !c.ativo).map((c) => `c:${c.id}`));
+  const encerrados = quadro.lista.filter((l) => inativos.has(l.chave) && pagamentos.has(l.chave));
+  const lista = mostrarEncerrados ? quadro.lista : quadro.lista.filter((l) => !encerrados.includes(l));
   const soma = (f: (l: LinhaGeral) => number) => lista.reduce((s, l) => s + f(l), 0);
 
   const semValor = operacoes.filter((o) => {
@@ -161,6 +171,24 @@ export function QuadroGeral({
         ))}
         <Cartao titulo="Infoprodutos" valor={formatarMoeda(soma(valorInfo))} />
       </div>
+
+      {encerrados.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <p>
+            {mostrarEncerrados ? 'Mostrando' : 'Ocultos'} {encerrados.length}{' '}
+            {encerrados.length === 1 ? 'colaborador' : 'colaboradores'} com acesso encerrado e já pagos (
+            {formatarMoeda(encerrados.reduce((s, l) => s + total(l), 0))}).
+            {!mostrarEncerrados && ' Os totais acima não incluem esses valores.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setMostrarEncerrados((v) => !v)}
+            className="shrink-0 font-medium text-ceruleo hover:underline"
+          >
+            {mostrarEncerrados ? 'Ocultar' : 'Mostrar'}
+          </button>
+        </div>
+      )}
 
       {(semValor.length > 0 || semCadastro.length > 0) && (
         <div className="mt-4 space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
