@@ -370,13 +370,22 @@ function LinhaPessoa({
         >
           <option value="">Sem cadastro (fica separado)</option>
           {ops.colaboradores
-            .filter((c) => c.ativo || c.id === pessoa.colaborador_id)
+            .filter((c) => c.ativo)
             .map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
-                {c.ativo ? '' : ' (desligado)'}
               </option>
             ))}
+          {/* Desligados também podem ser ligados (vendas de antes da saída). */}
+          <optgroup label="Desligados">
+            {ops.colaboradores
+              .filter((c) => !c.ativo)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome} (desligado)
+                </option>
+              ))}
+          </optgroup>
         </select>
       </td>
       <td className="px-3 py-2 text-right">{pessoa.dias}</td>
