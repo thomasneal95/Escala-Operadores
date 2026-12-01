@@ -27,7 +27,9 @@
 //     (o externo pago por FTD, ex.: João, fica com tudo). Soma no salário.
 //   - Falta não justificada (a partir de INICIO_REGRA_FALTAS): naquele dia a
 //     pessoa sai da divisão da comissão da equipe (FTDs e infoprodutos). Os
-//     FTDs dela continuam contando para o bolo da equipe. Falta justificada
+//     FTDs dela continuam contando para o bolo da equipe. No fim de semana,
+//     se todos que trabalharam no dia levaram falta, o bolo (FTDs e
+//     infoprodutos) vai para os outros membros da equipe. Falta justificada
 //     não muda nada.
 //   - Casos especiais: operador externo com valor fixo por FTD (ex.: João),
 //     colaborador de comissionamento individual, salário fixo e auxílio fixo.
@@ -333,10 +335,12 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
       .filter((f) => f.data >= INICIO_REGRA_FALTAS)
       .map((f) => `${f.colaborador_id}|${f.data}`)
   );
+  const presentes = <T extends { id: string }>(lista: T[], dia: string) =>
+    lista.filter((x) => !faltas.has(`${x.id}|${dia}`));
   // Se todos faltaram, divide entre todos para o bolo não se perder.
   const semFaltas = <T extends { id: string }>(lista: T[], dia: string) => {
-    const presentes = lista.filter((x) => !faltas.has(`${x.id}|${dia}`));
-    return presentes.length > 0 ? presentes : lista;
+    const sobram = presentes(lista, dia);
+    return sobram.length > 0 ? sobram : lista;
   };
 
   // Colaboradores que entram no rateio de equipe (não individuais).
@@ -427,23 +431,28 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
     if (dia) somarNoDia(id, dia, mapa === comissaoFds ? 'fds' : 'equipe', valor);
   };
 
+  // Membros da equipe que entram no rateio do dia (já tinham começado no
+  // mês e ainda estavam ativos).
+  const equipeDoDia = (equipe: string, dia: string) =>
+    deEquipe.filter((c) => {
+      const inicio = primeiroLancamento.get(c.id);
+      const aindaAtivo = !c.desativado_em || dia <= c.desativado_em;
+      return inicio !== undefined && inicio <= dia && aindaAtivo && equipeNoDia(c, dia) === equipe;
+    });
+
   for (const [k, qtd] of ftdsPorEquipeEDia) {
     const [equipe, dia] = k.split('|');
     const bolo = qtd * valorDoDia(dia);
     if (ehFimDeSemana(dia)) {
-      const quem = semFaltas([...(quemTeveFtdPorEquipeEDia.get(k) ?? [])].map((id) => ({ id })), dia).map(
-        (x) => x.id
-      );
-      for (const id of quem) somar(comissaoFds, id, bolo / quem.length, dia);
+      const comFtd = [...(quemTeveFtdPorEquipeEDia.get(k) ?? [])].map((id) => ({ id }));
+      // Se todos que trabalharam no dia levaram falta não justificada, o
+      // bolo vai para os outros membros da equipe (sem falta no dia).
+      let quem = presentes(comFtd, dia);
+      if (quem.length === 0) quem = presentes(equipeDoDia(equipe, dia), dia);
+      if (quem.length === 0) quem = comFtd;
+      for (const { id } of quem) somar(comissaoFds, id, bolo / quem.length, dia);
     } else {
-      const ativos = semFaltas(
-        deEquipe.filter((c) => {
-          const inicio = primeiroLancamento.get(c.id);
-          const aindaAtivo = !c.desativado_em || dia <= c.desativado_em;
-          return inicio !== undefined && inicio <= dia && aindaAtivo && equipeNoDia(c, dia) === equipe;
-        }),
-        dia
-      );
+      const ativos = semFaltas(equipeDoDia(equipe, dia), dia);
       for (const c of ativos) somar(comissaoEquipe, c.id, bolo / ativos.length, dia);
     }
   }
@@ -466,12 +475,16 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
       // (teve FTD) — e sempre quem vendeu.
       const trabalhou = (x: ColaboradorFechamento) =>
         !ehFimDeSemana(venda.data) || x.id === c.id || ftdsPorColaboradorEDia.has(`${x.id}|${venda.data}`);
-      const membros = equipe
-        ? semFaltas(
-            colaboradores.filter((x) => ativosNaData(x) && equipeNoDia(x, venda.data) === equipe && trabalhou(x)),
-            venda.data
-          )
-        : [c];
+      let membros = [c];
+      if (equipe) {
+        const daEquipe = colaboradores.filter((x) => ativosNaData(x) && equipeNoDia(x, venda.data) === equipe);
+        const trabalharam = daEquipe.filter(trabalhou);
+        membros = presentes(trabalharam, venda.data);
+        // Se todos que trabalharam levaram falta não justificada (no fim de
+        // semana), a comissão vai para os outros membros da equipe.
+        if (membros.length === 0) membros = presentes(daEquipe, venda.data);
+        if (membros.length === 0) membros = trabalharam;
+      }
       const quem = membros.length > 0 ? membros : [c];
       for (const m of quem) {
         infoPorChave.set(m.id, (infoPorChave.get(m.id) ?? 0) + comissao / quem.length);
