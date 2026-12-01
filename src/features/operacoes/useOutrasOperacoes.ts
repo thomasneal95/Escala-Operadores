@@ -131,9 +131,11 @@ export function useOutrasOperacoes(mes: string, horaVirada: number) {
       const chave = normalizarNome(nomeBase);
       const salvo = vinculos.find((v) => v.operacao_id === operacaoId && normalizarNome(v.nome_base) === chave);
       if (salvo) return salvo.colaborador_id;
-      const porNome = colaboradores.find(
+      // Com duas contas da mesma pessoa (saiu e voltou), fica a ativa.
+      const mesmoNome = colaboradores.filter(
         (c) => (c.nome_base && normalizarNome(c.nome_base) === chave) || normalizarNome(c.nome) === chave
       );
+      const porNome = mesmoNome.find((c) => c.ativo) ?? mesmoNome[0];
       return porNome?.id ?? null;
     },
     [vinculos, colaboradores]

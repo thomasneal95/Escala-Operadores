@@ -285,10 +285,34 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
   const validas = todasDoMes.filter((v) => !v.rejeitada);
   const ultimaData = todasDoMes.reduce<string | null>((max, v) => (!max || v.dia > max ? v.dia : max), null);
 
-  // Quem é quem na base.
-  const colaboradorPorNome = new Map<string, ColaboradorFechamento>();
+  // Quem é quem na base. A mesma pessoa pode ter duas contas com o mesmo
+  // nome (saiu e voltou com login novo): cada venda vai para a conta que
+  // estava em vigor na data — a antiga até a data de saída, a nova depois.
+  const contasPorNome = new Map<string, ColaboradorFechamento[]>();
   for (const c of colaboradores) {
-    if (c.nome_base) colaboradorPorNome.set(normalizarNome(c.nome_base), c);
+    if (!c.nome_base) continue;
+    const nome = normalizarNome(c.nome_base);
+    contasPorNome.set(nome, [...(contasPorNome.get(nome) ?? []), c]);
+  }
+  function colaboradorNaData(nome: string, dia: string): ColaboradorFechamento | undefined {
+    const contas = contasPorNome.get(nome);
+    if (!contas || contas.length <= 1) return contas?.[0];
+    const vigentes = contas.filter(
+      (c) => (!c.data_admissao || c.data_admissao <= dia) && (!c.desativado_em || c.desativado_em >= dia)
+    );
+    const candidatas = vigentes.length > 0 ? vigentes : contas;
+    // Empate (ex.: conta nova sem data de admissão): a conta encerrada cobre
+    // o período até a saída; depois dela, a que segue ativa.
+    // Sem nenhuma em vigor (venda entre a saída e a admissão nova), fica a
+    // que segue ativa.
+    const encerradaPrimeiro = vigentes.length > 0;
+    return [...candidatas].sort((a, b) => {
+      if (!!a.desativado_em !== !!b.desativado_em) {
+        const aPrimeiro = encerradaPrimeiro ? !!a.desativado_em : !a.desativado_em;
+        return aPrimeiro ? -1 : 1;
+      }
+      return (a.desativado_em ?? '').localeCompare(b.desativado_em ?? '');
+    })[0];
   }
   const externoPorNome = new Map(externos.map((e) => [normalizarNome(e.nome_base), e]));
 
@@ -333,7 +357,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
   const ftdsPorExterno = new Map<string, { total: number; diasUteis: number }>();
 
   for (const v of todasDoMes) {
-    const c = colaboradorPorNome.get(normalizarNome(v.operador));
+    const c = colaboradorNaData(normalizarNome(v.operador), v.dia);
     if (!c) continue;
     const atual = primeiroLancamento.get(c.id);
     if (!atual || v.dia < atual) primeiroLancamento.set(c.id, v.dia);
@@ -341,7 +365,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
 
   for (const v of validas) {
     const nome = normalizarNome(v.operador);
-    const c = colaboradorPorNome.get(nome);
+    const c = colaboradorNaData(nome, v.dia);
     if (c) {
       const chave = `${c.id}|${v.dia}`;
       ftdsPorColaboradorEDia.set(chave, (ftdsPorColaboradorEDia.get(chave) ?? 0) + 1);
@@ -431,7 +455,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
     if (venda.data < mes || venda.data > fimDoMes) continue;
     const comissao = venda.valor * config.percentual_infoproduto;
     const nome = normalizarNome(venda.operador);
-    const c = colaboradorPorNome.get(nome);
+    const c = colaboradorNaData(nome, venda.data);
     const externo = externoPorNome.get(nome);
     if (c) {
       const equipe = equipeNoDia(c, venda.data);
@@ -467,7 +491,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
   for (const v of validas) {
     if (!ehRedeposito(v.etapa)) continue;
     const nome = normalizarNome(v.operador);
-    const c = colaboradorPorNome.get(nome);
+    const c = colaboradorNaData(nome, v.dia);
     const chave = c ? c.id : externoPorNome.has(nome) ? `externo:${nome}` : null;
     if (chave) redepositosPorChave.set(chave, (redepositosPorChave.get(chave) ?? 0) + 1);
   }
@@ -655,7 +679,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
     const nome = normalizarNome(v.operador);
     if (externoPorNome.has(nome)) continue;
     rejeitadosNoMes++;
-    const c = colaboradorPorNome.get(nome);
+    const c = colaboradorNaData(nome, v.dia);
     const equipe = c ? nomeEquipe(equipeNoDia(c, v.dia)) : null;
     if (equipe) daEquipe(equipe).rejeitados++;
     const r = rejeitadosPorOperadorMapa.get(nome) ?? { operador: c?.nome ?? v.operador.trim(), equipe, qtd: 0 };
