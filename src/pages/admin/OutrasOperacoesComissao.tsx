@@ -133,6 +133,20 @@ function LinhaGerenciar({ ops, id, nome, ativo }: { ops: OutrasOperacoes; id: st
     if (erro) toast(erro, 'erro');
   }
 
+  async function excluir() {
+    const ok = await confirmar({
+      titulo: `Excluir "${nome}"?`,
+      mensagem:
+        'A operação será apagada de vez, com a base de vendas, os vínculos com colaboradores, os valores por venda e as divisões de todos os meses. Ela também some do Quadro geral dos meses passados. Os pagamentos já marcados não mudam. Não dá para desfazer.',
+      textoConfirmar: 'Excluir de vez',
+      perigoso: true,
+    });
+    if (!ok) return;
+    const { erro } = await ops.excluirOperacao(id);
+    if (erro) toast(erro, 'erro');
+    else toast(`Operação "${nome}" excluída.`);
+  }
+
   return (
     <li className="flex flex-wrap items-center gap-3 px-3 py-2">
       <input
@@ -145,6 +159,9 @@ function LinhaGerenciar({ ops, id, nome, ativo }: { ops: OutrasOperacoes; id: st
       <span className={`text-xs ${ativo ? 'text-esmeralda' : 'text-slate-400'}`}>{ativo ? 'Ativa' : 'Desativada'}</span>
       <button onClick={alternar} className="text-sm font-medium text-slate-600 hover:underline">
         {ativo ? 'Desativar' : 'Reativar'}
+      </button>
+      <button onClick={excluir} className="text-sm font-medium text-red-600 hover:underline">
+        Excluir
       </button>
     </li>
   );

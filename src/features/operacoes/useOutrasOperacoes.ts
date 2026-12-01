@@ -221,6 +221,10 @@ export function useOutrasOperacoes(mes: string, horaVirada: number) {
         supabase.from('operacoes').update({ nome: nome.trim() }).eq('id', id),
         'Não foi possível renomear a operação.'
       ),
+    // Apaga a operação de vez, com a base, os vínculos, os valores e as
+    // divisões de todos os meses (ON DELETE CASCADE).
+    excluirOperacao: (id: string) =>
+      executar(supabase.from('operacoes').delete().eq('id', id), 'Não foi possível excluir a operação.'),
     alternarAtiva: (id: string, ativo: boolean) =>
       executar(supabase.from('operacoes').update({ ativo }).eq('id', id), 'Não foi possível alterar a operação.'),
     definirValor: (operacaoId: string, valor: number) =>
