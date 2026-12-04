@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   useMinhasVendasInfoprodutos,
@@ -8,15 +8,28 @@ import {
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { dataBr, mesAtual, moeda, tituloDoMes } from '../../lib/formatoPortal';
 import { SeletorMes } from '../../components/SeletorMes';
-import { PRODUTO_ACADEMY, VALORES_ACADEMY, VALORES_LIBERADOS, VALOR_CUPOM, VALOR_PADRAO } from '../../lib/produtosInfoprodutos';
+import {
+  academyAtiva,
+  INICIO_ACADEMY,
+  PRODUTO_ACADEMY,
+  produtosInfoprodutos,
+  VALORES_ACADEMY,
+  VALORES_LIBERADOS,
+  VALOR_CUPOM,
+  VALOR_PADRAO,
+} from '../../lib/produtosInfoprodutos';
 
 function hoje() {
   const h = new Date();
   return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
 }
 
-// Venda nova: sempre o acesso à Academy, na data de hoje e no valor padrão.
-const vazio = (): NovaVenda => ({ data: hoje(), produto: PRODUTO_ACADEMY, email_lead: '', valor: VALOR_PADRAO });
+// Venda nova: sempre o acesso à Academy, na data de hoje e no valor padrão
+// (antes do formulário novo valer, começa em branco).
+const vazio = (): NovaVenda =>
+  academyAtiva()
+    ? { data: hoje(), produto: PRODUTO_ACADEMY, email_lead: '', valor: VALOR_PADRAO }
+    : { data: hoje(), produto: '', email_lead: '', valor: 0 };
 
 const etiqueta: Record<MinhaVendaInfoproduto['status'], { texto: string; classe: string }> = {
   pendente: { texto: 'Aguardando conferência', classe: 'bg-amber-50 text-amber-800' },
@@ -38,11 +51,23 @@ export function InfoprodutosOperadorPage() {
   const [editando, setEditando] = useState<string | null>(null);
   const toast = useToast();
   const confirmar = useConfirm();
+  const [novo, setNovo] = useState(academyAtiva);
+
+  // Quem está com a página aberta na hora da virada passa para o formulário
+  // novo sem precisar recarregar.
+  useEffect(() => {
+    if (novo) return;
+    const espera = setTimeout(() => {
+      setNovo(true);
+      if (!editando) setForm(vazio());
+    }, Math.min(INICIO_ACADEMY - Date.now() + 1000, 2_000_000_000));
+    return () => clearTimeout(espera);
+  }, [novo, editando]);
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
-    if (!(form.valor > 0)) {
-      toast('Escolha o valor da venda.', 'erro');
+    if (!(form.valor > 0) || !form.produto.trim() || !form.data) {
+      toast(novo ? 'Escolha o valor da venda.' : 'Preencha a data, o produto e o valor.', 'erro');
       return;
     }
     const { erro } = editando ? await editar(editando, form) : await registrar(form);
@@ -94,6 +119,8 @@ export function InfoprodutosOperadorPage() {
 
       <form onSubmit={salvar} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
         <p className="font-display font-semibold text-tinta">{editando ? 'Editar venda' : 'Registrar venda'}</p>
+        {novo ? (
+          <>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="text-sm text-slate-700">
             Produto
@@ -141,6 +168,56 @@ export function InfoprodutosOperadorPage() {
             )}
           </div>
         </div>
+          </>
+        ) : (
+          <>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm text-slate-700">
+            Data da venda
+            <input
+              type="date"
+              required
+              max={hoje()}
+              value={form.data}
+              onChange={(e) => setForm({ ...form, data: e.target.value })}
+              className={campo}
+            />
+          </label>
+          <label className="block text-sm text-slate-700">
+            Valor (US$)
+            <input
+              type="number"
+              required
+              min="0.01"
+              step="0.01"
+              inputMode="decimal"
+              value={form.valor || ''}
+              onChange={(e) => setForm({ ...form, valor: Number(e.target.value) })}
+              className={campo}
+            />
+          </label>
+        </div>
+        <label className="block text-sm text-slate-700">
+          Produto
+          <select
+            required
+            value={form.produto}
+            onChange={(e) => setForm({ ...form, produto: e.target.value })}
+            className={campo}
+          >
+            <option value="">Selecione</option>
+            {produtosInfoprodutos().map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+            {form.produto && !produtosInfoprodutos().includes(form.produto) && (
+              <option value={form.produto}>{form.produto}</option>
+            )}
+          </select>
+        </label>
+          </>
+        )}
         <label className="block text-sm text-slate-700">
           E-mail do lead <span className="text-slate-400">(opcional)</span>
           <input

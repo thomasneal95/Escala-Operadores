@@ -7,7 +7,7 @@ import {
 } from '../../features/schedules/useVendasInfoprodutos';
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { SecaoRecolhivel } from '../../components/SecaoRecolhivel';
-import { PRODUTOS_INFOPRODUTOS } from '../../lib/produtosInfoprodutos';
+import { produtosInfoprodutos } from '../../lib/produtosInfoprodutos';
 
 const classeCampo =
   'mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-tinta focus:border-esmeralda focus:outline-none focus:ring-1 focus:ring-esmeralda';
@@ -390,12 +390,12 @@ function FormularioVenda({
           className={classeCampo}
         >
           <option value="">Selecione</option>
-          {PRODUTOS_INFOPRODUTOS.map((p) => (
+          {produtosInfoprodutos().map((p) => (
             <option key={p} value={p}>
               {p}
             </option>
           ))}
-          {venda.produto && !PRODUTOS_INFOPRODUTOS.includes(venda.produto) && (
+          {venda.produto && !produtosInfoprodutos().includes(venda.produto) && (
             <option value={venda.produto}>{venda.produto}</option>
           )}
         </select>
