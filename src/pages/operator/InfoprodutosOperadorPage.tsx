@@ -8,16 +8,15 @@ import {
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { dataBr, mesAtual, moeda, tituloDoMes } from '../../lib/formatoPortal';
 import { SeletorMes } from '../../components/SeletorMes';
-import { PRODUTO_ACADEMY, VALORES_ACADEMY, VALORES_LIBERADOS } from '../../lib/produtosInfoprodutos';
+import { PRODUTO_ACADEMY, VALORES_ACADEMY, VALORES_LIBERADOS, VALOR_CUPOM, VALOR_PADRAO } from '../../lib/produtosInfoprodutos';
 
 function hoje() {
   const h = new Date();
   return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
 }
 
-// Venda nova: sempre o acesso à Academy, na data de hoje e no primeiro valor
-// liberado.
-const vazio = (): NovaVenda => ({ data: hoje(), produto: PRODUTO_ACADEMY, email_lead: '', valor: VALORES_LIBERADOS[0] });
+// Venda nova: sempre o acesso à Academy, na data de hoje e no valor padrão.
+const vazio = (): NovaVenda => ({ data: hoje(), produto: PRODUTO_ACADEMY, email_lead: '', valor: VALOR_PADRAO });
 
 const etiqueta: Record<MinhaVendaInfoproduto['status'], { texto: string; classe: string }> = {
   pendente: { texto: 'Aguardando conferência', classe: 'bg-amber-50 text-amber-800' },
@@ -131,6 +130,11 @@ export function InfoprodutosOperadorPage() {
                     }`}
                   >
                     {moeda(valor)}
+                    {valor === VALOR_CUPOM && (
+                      <span className={`ml-1 text-xs font-normal ${escolhido ? 'text-white/80' : 'text-slate-400'}`}>
+                        com cupom
+                      </span>
+                    )}
                   </button>
                 );
               }
