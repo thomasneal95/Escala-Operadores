@@ -8,14 +8,16 @@ import {
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { dataBr, mesAtual, moeda, tituloDoMes } from '../../lib/formatoPortal';
 import { SeletorMes } from '../../components/SeletorMes';
-import { PRODUTOS_INFOPRODUTOS } from '../../lib/produtosInfoprodutos';
+import { PRODUTO_ACADEMY, VALORES_ACADEMY, VALORES_LIBERADOS } from '../../lib/produtosInfoprodutos';
 
 function hoje() {
   const h = new Date();
   return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
 }
 
-const vazio = (): NovaVenda => ({ data: hoje(), produto: '', email_lead: '', valor: 0 });
+// Venda nova: sempre o acesso à Academy, na data de hoje e no primeiro valor
+// liberado.
+const vazio = (): NovaVenda => ({ data: hoje(), produto: PRODUTO_ACADEMY, email_lead: '', valor: VALORES_LIBERADOS[0] });
 
 const etiqueta: Record<MinhaVendaInfoproduto['status'], { texto: string; classe: string }> = {
   pendente: { texto: 'Aguardando conferência', classe: 'bg-amber-50 text-amber-800' },
@@ -40,8 +42,8 @@ export function InfoprodutosOperadorPage() {
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
-    if (!form.produto.trim() || !(form.valor > 0) || !form.data) {
-      toast('Preencha a data, o produto e o valor.', 'erro');
+    if (!(form.valor > 0)) {
+      toast('Escolha o valor da venda.', 'erro');
       return;
     }
     const { erro } = editando ? await editar(editando, form) : await registrar(form);
@@ -94,50 +96,47 @@ export function InfoprodutosOperadorPage() {
       <form onSubmit={salvar} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
         <p className="font-display font-semibold text-tinta">{editando ? 'Editar venda' : 'Registrar venda'}</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm text-slate-700">
+          <div className="text-sm text-slate-700">
+            Produto
+            <p className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-tinta">{form.produto}</p>
+          </div>
+          <div className="text-sm text-slate-700">
             Data da venda
-            <input
-              type="date"
-              required
-              max={hoje()}
-              value={form.data}
-              onChange={(e) => setForm({ ...form, data: e.target.value })}
-              className={campo}
-            />
-          </label>
-          <label className="block text-sm text-slate-700">
-            Valor (US$)
-            <input
-              type="number"
-              required
-              min="0.01"
-              step="0.01"
-              inputMode="decimal"
-              value={form.valor || ''}
-              onChange={(e) => setForm({ ...form, valor: Number(e.target.value) })}
-              className={campo}
-            />
-          </label>
+            <p className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-tinta">
+              {dataBr(form.data)}
+              {form.data === hoje() && <span className="text-slate-400"> (hoje)</span>}
+            </p>
+          </div>
         </div>
-        <label className="block text-sm text-slate-700">
-          Produto
-          <select
-            required
-            value={form.produto}
-            onChange={(e) => setForm({ ...form, produto: e.target.value })}
-            className={campo}
-          >
-            <option value="">Selecione</option>
-            {PRODUTOS_INFOPRODUTOS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-            {form.produto && !PRODUTOS_INFOPRODUTOS.includes(form.produto) && (
-              <option value={form.produto}>{form.produto}</option>
+        <div className="text-sm text-slate-700">
+          Valor (US$)
+          <div className="mt-1 flex flex-wrap gap-2">
+            {[...VALORES_ACADEMY, ...(VALORES_ACADEMY.includes(form.valor) || !editando ? [] : [form.valor])].map(
+              (valor) => {
+                const liberado = VALORES_LIBERADOS.includes(valor) || (!!editando && valor === form.valor);
+                const escolhido = form.valor === valor;
+                return (
+                  <button
+                    key={valor}
+                    type="button"
+                    disabled={!liberado}
+                    onClick={() => setForm({ ...form, valor })}
+                    title={liberado ? undefined : 'Valor ainda não liberado'}
+                    className={`min-w-20 rounded-md border px-4 py-2 font-medium tabular-nums transition ${
+                      escolhido
+                        ? 'border-esmeralda bg-esmeralda text-white'
+                        : liberado
+                          ? 'border-slate-300 bg-white text-tinta hover:bg-slate-50'
+                          : 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300'
+                    }`}
+                  >
+                    {moeda(valor)}
+                  </button>
+                );
+              }
             )}
-          </select>
-        </label>
+          </div>
+        </div>
         <label className="block text-sm text-slate-700">
           E-mail do lead <span className="text-slate-400">(opcional)</span>
           <input
