@@ -8,7 +8,7 @@ import { SeletorColaborador } from '../../features/schedules/SeletorColaborador'
 import { agruparPorEquipe } from '../../lib/agruparPorEquipe';
 import { GerarEscalaMesForm } from '../../features/schedules/GerarEscalaMesForm';
 import { useGerarEscalaMensal } from '../../features/schedules/useGerarEscalaMensal';
-import { lacunasDeCobertura } from '../../features/schedules/coberturaEquipes';
+import { lacunasDeCobertura, turnosVisiveisNoDia } from '../../features/schedules/coberturaEquipes';
 import { useDuplasFimDeSemana } from '../../features/teams/useDuplasFimDeSemana';
 import { papelDaDupla } from '../../lib/rodizioDuplas';
 import { corTurno } from '../../lib/turnoColors';
@@ -100,7 +100,10 @@ export function VisaoAdminPage() {
   function turnosDoDia(data: string) {
     if (!periodo) return [];
     const ehSabado = data === periodo.data_inicio;
-    return turnos.filter((t) => (ehSabado ? t.ativo_sabado : t.ativo_domingo));
+    return turnosVisiveisNoDia(
+      turnos.filter((t) => (ehSabado ? t.ativo_sabado : t.ativo_domingo)),
+      (turnoId) => escaladosEm(data, turnoId).length > 0
+    );
   }
 
   function colaboradoresParaGeracao() {
