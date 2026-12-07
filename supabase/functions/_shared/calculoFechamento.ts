@@ -28,7 +28,7 @@
 //     A partir de INICIO_DIVISAO_PELA_ESCALA (05/12/2026, fim do FTD), no fim
 //     de semana a divisão é entre quem da equipe estava na escala do dia
 //     (mais quem vendeu), tirando quem tem falta não justificada.
-//   - Upsell (Trader Pro, Trader Expert, Estratégias Avançadas): 5% do
+//   - Upsell (Trader Expert, Trader Pro, Estratégias Avançadas): 5% do
 //     valor, inteiro para quem vendeu (sem divisão). Soma na mesma coluna
 //     de infoprodutos.
 //   - Falta não justificada (a partir de INICIO_REGRA_FALTAS): naquele dia a

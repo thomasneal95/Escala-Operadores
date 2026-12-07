@@ -31,8 +31,8 @@ export const VALORES_LIBERADOS = [77.6, 97];
 // Upsell: planos com valor fixo. A comissão (5%) fica inteira com quem
 // vendeu. Os mesmos nomes e valores estão no banco (valor_plano_upsell).
 export const PLANOS_UPSELL = [
-  { produto: 'Trader Pro', valor: 497 },
-  { produto: 'Trader Expert', valor: 297 },
+  { produto: 'Trader Expert', valor: 497 },
+  { produto: 'Trader Pro', valor: 297 },
   { produto: 'Estratégias Avançadas', valor: 197 },
 ];
 export const PERCENTUAL_UPSELL = 0.05;
