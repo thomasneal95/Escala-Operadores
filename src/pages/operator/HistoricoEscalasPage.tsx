@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useHistoricoEscalas } from '../../features/schedules/useHistoricoEscalas';
 import { corTurno } from '../../lib/turnoColors';
+import { etiquetaPresenca, type Presenca } from '../../features/faltas/presenca';
 
 function formatarData(data: string) {
   const [ano, mes, dia] = data.split('-');
@@ -22,7 +23,7 @@ interface EscalaHistorico {
   turno_nome_snapshot: string;
   turno_hora_inicio_snapshot: string;
   turno_hora_fim_snapshot: string;
-  compareceu: boolean | null;
+  presenca: Presenca;
 }
 
 function agruparPorTurno(escalas: EscalaHistorico[]) {
@@ -127,14 +128,11 @@ export function HistoricoEscalasPage() {
                                 <span className={cor.text}>
                                   {nomeDoDia(e.data, periodoSelecionado.data_inicio)}
                                 </span>
-                                {e.compareceu === true && (
-                                  <span className="rounded-full bg-esmeralda px-2 py-0.5 text-xs font-medium text-white">
-                                    Presente
-                                  </span>
-                                )}
-                                {e.compareceu === false && (
-                                  <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-medium text-white">
-                                    Ausente
+                                {e.presenca !== 'a_acontecer' && (
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${etiquetaPresenca[e.presenca].classe}`}
+                                  >
+                                    {etiquetaPresenca[e.presenca].texto}
                                   </span>
                                 )}
                               </div>

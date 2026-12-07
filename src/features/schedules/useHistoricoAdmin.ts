@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
-import { useAuth } from '../auth/AuthContext';
+import { presencaDoDia, type Presenca } from '../faltas/presenca';
 
 interface EscalaHistoricoAdmin {
   id: string;
@@ -10,7 +10,7 @@ interface EscalaHistoricoAdmin {
   turno_nome_snapshot: string;
   turno_hora_inicio_snapshot: string;
   turno_hora_fim_snapshot: string;
-  compareceu: boolean | null;
+  presenca: Presenca;
 }
 
 interface PeriodoHistoricoAdmin {
@@ -22,11 +22,9 @@ interface PeriodoHistoricoAdmin {
 }
 
 export function useHistoricoAdmin() {
-  const { session } = useAuth();
   const [periodos, setPeriodos] = useState<PeriodoHistoricoAdmin[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
-  const [processando, setProcessando] = useState<string | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -49,7 +47,7 @@ export function useHistoricoAdmin() {
     const { data: escalasData, error: erroEscalas } = await supabase
       .from('escalas')
       .select(
-        'id, periodo_id, colaborador_id, data, turno_nome_snapshot, turno_hora_inicio_snapshot, turno_hora_fim_snapshot, compareceu, colaboradores(perfis(nome_completo))'
+        'id, periodo_id, colaborador_id, data, turno_nome_snapshot, turno_hora_inicio_snapshot, turno_hora_fim_snapshot, colaboradores(perfis(nome_completo))'
       )
       .in('periodo_id', idsPeriodos.length > 0 ? idsPeriodos : ['00000000-0000-0000-0000-000000000000']);
 
@@ -58,6 +56,23 @@ export function useHistoricoAdmin() {
       setCarregando(false);
       return;
     }
+
+    // Só é falta o que foi registrado na aba Faltas.
+    const datas = (escalasData ?? []).map((e) => e.data).sort();
+    const { data: faltasData, error: erroFaltas } = datas.length
+      ? await supabase
+          .from('faltas')
+          .select('colaborador_id, data, justificada')
+          .gte('data', datas[0])
+          .lte('data', datas[datas.length - 1])
+      : { data: [], error: null };
+
+    if (erroFaltas) {
+      setErro('Não foi possível carregar as faltas.');
+      setCarregando(false);
+      return;
+    }
+    const faltas = new Map((faltasData ?? []).map((f) => [`${f.colaborador_id}|${f.data}`, f]));
 
     const historico: PeriodoHistoricoAdmin[] = (periodosData ?? []).map((p) => ({
       id: p.id,
@@ -78,7 +93,7 @@ export function useHistoricoAdmin() {
             turno_nome_snapshot: e.turno_nome_snapshot,
             turno_hora_inicio_snapshot: e.turno_hora_inicio_snapshot,
             turno_hora_fim_snapshot: e.turno_hora_fim_snapshot,
-            compareceu: e.compareceu,
+            presenca: presencaDoDia(e.data, faltas.get(`${e.colaborador_id}|${e.data}`)),
           };
         })
         .sort((a, b) => a.colaborador_nome.localeCompare(b.colaborador_nome)),
@@ -92,39 +107,5 @@ export function useHistoricoAdmin() {
     carregar();
   }, [carregar]);
 
-  async function marcarPresenca(escalaId: string, compareceu: boolean) {
-    if (!session?.user) return { erro: 'Sessão inválida.' };
-
-    setProcessando(escalaId);
-
-    const { error } = await supabase
-      .from('escalas')
-      .update({
-        compareceu,
-        presenca_confirmada_em: new Date().toISOString(),
-        presenca_confirmada_por: session.user.id,
-      })
-      .eq('id', escalaId);
-
-    setProcessando(null);
-
-    if (error) {
-      return { erro: 'Não foi possível confirmar a presença.' };
-    }
-
-    // Atualiza só esta linha em memória, sem recarregar tudo do banco —
-    // evita que a lista "pisque" e a página role para o topo.
-    setPeriodos((atual) =>
-      atual.map((periodo) => ({
-        ...periodo,
-        escalas: periodo.escalas.map((e) =>
-          e.id === escalaId ? { ...e, compareceu } : e
-        ),
-      }))
-    );
-
-    return { erro: null };
-  }
-
-  return { periodos, carregando, erro, processando, marcarPresenca };
+  return { periodos, carregando, erro };
 }

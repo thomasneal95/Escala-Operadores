@@ -211,25 +211,6 @@ export function PainelAdminPage({ aoNavegar }: PainelAdminPageProps) {
         )}
       </div>
 
-      {/* Presença pendente */}
-      {dados.periodoPresencaPendente && (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-5">
-          <p className="font-medium text-amber-800">
-            {dados.periodoPresencaPendente.pendentes} confirmação(ões) de presença pendente(s)
-          </p>
-          <p className="mt-1 text-sm text-amber-700">
-            Final de semana de {formatarData(dados.periodoPresencaPendente.data_inicio)} até{' '}
-            {formatarData(dados.periodoPresencaPendente.data_fim)}.
-          </p>
-          <button
-            onClick={() => aoNavegar('historico')}
-            className="mt-3 rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
-          >
-            Confirmar presença
-          </button>
-        </div>
-      )}
-
       {/* Números gerais */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button

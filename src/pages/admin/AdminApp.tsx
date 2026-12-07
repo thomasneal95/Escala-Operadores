@@ -90,8 +90,6 @@ function textoPendencia(aba: Aba, n: number) {
       return `${n} multa${plural ? 's' : ''} para revisar`;
     case 'escala':
       return 'Escala do próximo período para montar';
-    case 'historico':
-      return `${n} presença${plural ? 's' : ''} para conferir`;
     case 'comissionamento':
       return `${n} venda${plural ? 's' : ''} de infoproduto para conferir`;
     default:
@@ -271,14 +269,13 @@ export function AdminApp() {
   const recolhida = !menuFixo && !sobreMenu;
   const avisosRef = useRef<HTMLDivElement>(null);
 
-  const { trocasPendentes, multasPendentes, escalaParaMontar, presencasPendentes, infoprodutosPendentes } =
+  const { trocasPendentes, multasPendentes, escalaParaMontar, infoprodutosPendentes } =
     useNotificacoesAdmin();
 
   const contagemPorAba: Partial<Record<Aba, number>> = {
     trocas: trocasPendentes,
     multas: multasPendentes,
     escala: escalaParaMontar,
-    historico: presencasPendentes,
     comissionamento: infoprodutosPendentes,
   };
   // Não conta a aba em que a pessoa já está — ela já está vendo o que

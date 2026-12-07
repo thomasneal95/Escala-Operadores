@@ -12,7 +12,6 @@ export function useNotificacoesAdmin() {
   const [trocasPendentes, setTrocasPendentes] = useState(0);
   const [multasPendentes, setMultasPendentes] = useState(0);
   const [escalaParaMontar, setEscalaParaMontar] = useState(0);
-  const [presencasPendentes, setPresencasPendentes] = useState(0);
   const [infoprodutosPendentes, setInfoprodutosPendentes] = useState(0);
 
   const carregar = useCallback(async () => {
@@ -45,27 +44,6 @@ export function useNotificacoesAdmin() {
     // montada/confirmada — é literalmente pra onde os botões do Painel
     // mandam o admin nesse momento.
     setEscalaParaMontar(periodoAtualResultado.data?.status === 'em_organizacao' ? 1 : 0);
-
-    const { data: periodoPresenca } = await supabase
-      .from('periodos_operacao')
-      .select('id')
-      .in('status', ['confirmado', 'encerrado'])
-      .order('data_inicio', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (periodoPresenca) {
-      const { count } = await supabase
-        .from('escalas')
-        .select('id', { count: 'exact', head: true })
-        .eq('periodo_id', periodoPresenca.id)
-        .is('compareceu', null);
-      // "Histórico" é onde o admin de fato marca quem compareceu (botão
-      // "Confirmar presença" do Painel manda pra lá).
-      setPresencasPendentes(count ?? 0);
-    } else {
-      setPresencasPendentes(0);
-    }
   }, []);
 
   useEffect(() => {
@@ -74,5 +52,5 @@ export function useNotificacoesAdmin() {
     return () => clearInterval(intervalo);
   }, [carregar]);
 
-  return { trocasPendentes, multasPendentes, escalaParaMontar, presencasPendentes, infoprodutosPendentes };
+  return { trocasPendentes, multasPendentes, escalaParaMontar, infoprodutosPendentes };
 }

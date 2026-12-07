@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase/client';
 import { useAuth } from '../auth/AuthContext';
+import { presencaDoDia, type Presenca } from '../faltas/presenca';
 
 interface EscalaHistorico {
   id: string;
@@ -8,7 +9,7 @@ interface EscalaHistorico {
   turno_nome_snapshot: string;
   turno_hora_inicio_snapshot: string;
   turno_hora_fim_snapshot: string;
-  compareceu: boolean | null;
+  presenca: Presenca;
 }
 
 interface PeriodoHistorico {
@@ -61,7 +62,7 @@ export function useHistoricoEscalas() {
       const { data: escalasData, error: erroEscalas } = await supabase
         .from('escalas')
         .select(
-          'id, periodo_id, data, turno_nome_snapshot, turno_hora_inicio_snapshot, turno_hora_fim_snapshot, compareceu'
+          'id, periodo_id, data, turno_nome_snapshot, turno_hora_inicio_snapshot, turno_hora_fim_snapshot'
         )
         .eq('colaborador_id', colaborador.id)
         .in('periodo_id', idsPeriodos.length > 0 ? idsPeriodos : ['00000000-0000-0000-0000-000000000000']);
@@ -71,6 +72,12 @@ export function useHistoricoEscalas() {
         setCarregando(false);
         return;
       }
+
+      // Só é falta o que o administrador registrou.
+      const { data: faltasData } = await supabase.rpc('minhas_faltas');
+      const faltas = new Map(
+        ((faltasData ?? []) as { data: string; justificada: boolean }[]).map((f) => [f.data, f])
+      );
 
       const historico: PeriodoHistorico[] = (periodosData ?? []).map((p) => ({
         id: p.id,
@@ -85,7 +92,7 @@ export function useHistoricoEscalas() {
             turno_nome_snapshot: e.turno_nome_snapshot,
             turno_hora_inicio_snapshot: e.turno_hora_inicio_snapshot,
             turno_hora_fim_snapshot: e.turno_hora_fim_snapshot,
-            compareceu: e.compareceu,
+            presenca: presencaDoDia(e.data, faltas.get(e.data)),
           })),
       }));
 

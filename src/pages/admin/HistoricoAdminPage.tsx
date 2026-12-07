@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '../../components/Skeleton';
 import { useHistoricoAdmin } from '../../features/schedules/useHistoricoAdmin';
 import { corTurno } from '../../lib/turnoColors';
+import { etiquetaPresenca, type Presenca } from '../../features/faltas/presenca';
 
 function formatarData(data: string) {
   const [ano, mes, dia] = data.split('-');
@@ -25,7 +26,7 @@ interface EscalaComDia {
   turno_nome_snapshot: string;
   turno_hora_inicio_snapshot: string;
   turno_hora_fim_snapshot: string;
-  compareceu: boolean | null;
+  presenca: Presenca;
 }
 
 function agruparPorTurno(escalas: EscalaComDia[]) {
@@ -45,9 +46,8 @@ function agruparPorTurno(escalas: EscalaComDia[]) {
 }
 
 export function HistoricoAdminPage() {
-  const { periodos, carregando, erro, processando, marcarPresenca } = useHistoricoAdmin();
+  const { periodos, carregando, erro } = useHistoricoAdmin();
   const [periodoSelecionadoId, setPeriodoSelecionadoId] = useState<string | null>(null);
-  const [editandoPresenca, setEditandoPresenca] = useState<Set<string>>(new Set());
 
   // Seleciona automaticamente o período mais recente assim que a lista carrega.
   useEffect(() => {
@@ -55,27 +55,6 @@ export function HistoricoAdminPage() {
       setPeriodoSelecionadoId(periodos[0].id);
     }
   }, [periodos, periodoSelecionadoId]);
-
-  function alternarEdicao(escalaId: string) {
-    setEditandoPresenca((atual) => {
-      const novo = new Set(atual);
-      if (novo.has(escalaId)) {
-        novo.delete(escalaId);
-      } else {
-        novo.add(escalaId);
-      }
-      return novo;
-    });
-  }
-
-  async function handleMarcarPresenca(escalaId: string, compareceu: boolean) {
-    await marcarPresenca(escalaId, compareceu);
-    setEditandoPresenca((atual) => {
-      const novo = new Set(atual);
-      novo.delete(escalaId);
-      return novo;
-    });
-  }
 
     if (carregando) {
     return (
@@ -137,38 +116,27 @@ export function HistoricoAdminPage() {
           {/* Detalhe do período selecionado */}
           {periodoSelecionado &&
             (() => {
-              const presentes = periodoSelecionado.escalas.filter(
-                (e) => e.compareceu === true
-              ).length;
-              const faltas = periodoSelecionado.escalas.filter(
-                (e) => e.compareceu === false
-              ).length;
-              const pendentes = periodoSelecionado.escalas.filter(
-                (e) => e.compareceu === null
-              ).length;
+              const contar = (...tipos: Presenca[]) =>
+                periodoSelecionado.escalas.filter((e) => tipos.includes(e.presenca)).length;
+              const presentes = contar('presente');
+              const faltas = contar('falta', 'falta_justificada');
 
               return (
                 <div className="mt-4 rounded-lg border border-slate-200 bg-white p-5">
                   {periodoSelecionado.escalas.length > 0 && (
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-full bg-esmeralda-light px-2.5 py-1 text-xs font-medium text-esmeralda-dark">
-                        ✓ {presentes} compareceram
+                        ✓ {presentes} presença{presentes === 1 ? '' : 's'}
                       </span>
                       <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600">
-                        ✗ {faltas} faltaram
+                        ✗ {faltas} falta{faltas === 1 ? '' : 's'}
                       </span>
-                      {pendentes > 0 && (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
-                          {pendentes} ainda não confirmado{pendentes > 1 ? 's' : ''}
-                        </span>
-                      )}
                     </div>
                   )}
 
                   <p className="mt-3 text-sm text-slate-500">
-                    Clique em <span className="font-medium text-esmeralda-dark">✓</span> ou{' '}
-                    <span className="font-medium text-red-600">×</span> para confirmar quem
-                    compareceu. Clique numa etiqueta já confirmada para corrigi-la.
+                    Todos os escalados contam como presentes. Só é falta o que for registrado na aba
+                    Faltas.
                   </p>
 
                   {(() => {
@@ -221,52 +189,21 @@ export function HistoricoAdminPage() {
                                         {nomeDoDia(dataDoDia, periodoSelecionado.data_inicio)}
                                       </p>
                                       <div className="mt-1.5 space-y-1">
-                                        {pessoasDesseDia.map((e) => {
-                                          const emEdicao =
-                                            editandoPresenca.has(e.id) || e.compareceu === null;
-                                          return (
-                                            <div
-                                              key={e.id}
-                                              className={`flex items-center justify-between rounded-md ${cor.bgLight} px-2 py-1 text-sm`}
-                                            >
-                                              <span className="text-tinta">
-                                                {e.colaborador_nome}
+                                        {pessoasDesseDia.map((e) => (
+                                          <div
+                                            key={e.id}
+                                            className={`flex items-center justify-between gap-2 rounded-md ${cor.bgLight} px-2 py-1 text-sm`}
+                                          >
+                                            <span className="text-tinta">{e.colaborador_nome}</span>
+                                            {e.presenca !== 'a_acontecer' && (
+                                              <span
+                                                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${etiquetaPresenca[e.presenca].classe}`}
+                                              >
+                                                {etiquetaPresenca[e.presenca].texto}
                                               </span>
-                                              {emEdicao ? (
-                                                <div className="flex items-center gap-1">
-                                                  <button
-                                                    onClick={() => handleMarcarPresenca(e.id, true)}
-                                                    disabled={processando === e.id}
-                                                    title="Confirmar que compareceu"
-                                                    className="rounded bg-white/80 px-1.5 py-0.5 text-xs font-bold text-esmeralda-dark hover:bg-white"
-                                                  >
-                                                    ✓
-                                                  </button>
-                                                  <button
-                                                    onClick={() => handleMarcarPresenca(e.id, false)}
-                                                    disabled={processando === e.id}
-                                                    title="Marcar que faltou"
-                                                    className="rounded bg-white/80 px-1.5 py-0.5 text-xs font-bold text-red-600 hover:bg-white"
-                                                  >
-                                                    ×
-                                                  </button>
-                                                </div>
-                                              ) : (
-                                                <button
-                                                  onClick={() => alternarEdicao(e.id)}
-                                                  title="Clique para corrigir"
-                                                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                                                    e.compareceu
-                                                      ? 'bg-esmeralda text-white'
-                                                      : 'bg-red-500 text-white'
-                                                  }`}
-                                                >
-                                                  {e.compareceu ? '✓' : '✗'}
-                                                </button>
-                                              )}
-                                            </div>
-                                          );
-                                        })}
+                                            )}
+                                          </div>
+                                        ))}
                                       </div>
                                     </div>
                                   );

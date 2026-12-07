@@ -13,12 +13,6 @@ interface PainelDados {
   escalasPreenchidas: number;
   vagasTotais: number;
   totalEquipesAtivas: number;
-  periodoPresencaPendente: {
-    id: string;
-    data_inicio: string;
-    data_fim: string;
-    pendentes: number;
-  } | null;
 }
 
 export function usePainelAdmin() {
@@ -96,34 +90,6 @@ export function usePainelAdmin() {
       }
     }
 
-    // Período mais recente já confirmado/encerrado, para checar presença pendente.
-    const { data: periodoPresenca } = await supabase
-      .from('periodos_operacao')
-      .select('id, data_inicio, data_fim')
-      .in('status', ['confirmado', 'encerrado'])
-      .order('data_inicio', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    let periodoPresencaPendente: PainelDados['periodoPresencaPendente'] = null;
-
-    if (periodoPresenca) {
-      const { count: pendentes } = await supabase
-        .from('escalas')
-        .select('id', { count: 'exact', head: true })
-        .eq('periodo_id', periodoPresenca.id)
-        .is('compareceu', null);
-
-      if ((pendentes ?? 0) > 0) {
-        periodoPresencaPendente = {
-          id: periodoPresenca.id,
-          data_inicio: periodoPresenca.data_inicio,
-          data_fim: periodoPresenca.data_fim,
-          pendentes: pendentes ?? 0,
-        };
-      }
-    }
-
     setDados({
       periodoAtual,
       colaboradoresQueEnviaram,
@@ -131,7 +97,6 @@ export function usePainelAdmin() {
       escalasPreenchidas,
       vagasTotais,
       totalEquipesAtivas: totalEquipesAtivas ?? 0,
-      periodoPresencaPendente,
     });
     setCarregando(false);
   }, []);

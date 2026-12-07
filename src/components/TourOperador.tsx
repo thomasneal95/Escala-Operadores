@@ -31,7 +31,7 @@ const passos: PassoTour[] = [
   {
     titulo: 'Histórico',
     descricao:
-      'Consulte fins de semana anteriores: quais turnos você trabalhou, e se sua presença já foi confirmada.',
+      'Consulte fins de semana anteriores: quais turnos você trabalhou e se houve falta registrada.',
   },
 ];
 
