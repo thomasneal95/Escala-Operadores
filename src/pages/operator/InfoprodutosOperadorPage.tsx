@@ -186,13 +186,17 @@ export function InfoprodutosOperadorPage() {
                 })}
               </div>
             </div>
-            <div className="text-sm text-slate-700">
+            <label className="block text-sm text-slate-700 sm:max-w-xs">
               Data da venda
-              <p className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-tinta">
-                {dataBr(form.data)}
-                {form.data === hoje() && <span className="text-slate-400"> (hoje)</span>}
-              </p>
-            </div>
+              <input
+                type="date"
+                required
+                max={hoje()}
+                value={form.data}
+                onChange={(e) => setForm({ ...form, data: e.target.value })}
+                className={campo}
+              />
+            </label>
             <p className="text-xs text-slate-500">
               A comissão do upsell é de {Math.round(PERCENTUAL_UPSELL * 100)}% do valor e fica inteira com você.
             </p>
