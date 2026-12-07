@@ -28,6 +28,9 @@
 //     A partir de INICIO_DIVISAO_PELA_ESCALA (05/12/2026, fim do FTD), no fim
 //     de semana a divisão é entre quem da equipe estava na escala do dia
 //     (mais quem vendeu), tirando quem tem falta não justificada.
+//   - Upsell (Trader Pro, Trader Expert, Estratégias Avançadas): 5% do
+//     valor, inteiro para quem vendeu (sem divisão). Soma na mesma coluna
+//     de infoprodutos.
 //   - Falta não justificada (a partir de INICIO_REGRA_FALTAS): naquele dia a
 //     pessoa sai da divisão da comissão da equipe (FTDs e infoprodutos). Os
 //     FTDs dela continuam contando para o bolo da equipe. No fim de semana,
@@ -75,6 +78,8 @@ export interface VendaInfoproduto {
   data: string; // YYYY-MM-DD
   operador: string;
   valor: number;
+  // Upsell: comissão de PERCENTUAL_UPSELL, só para quem vendeu.
+  tipo?: 'infoproduto' | 'upsell';
 }
 
 export interface PagamentoFixo {
@@ -248,6 +253,9 @@ export const INICIO_REGRA_FALTAS = '2026-11-01';
 // A partir desta data não há mais FTD: no fim de semana, a venda de
 // infoproduto é dividida entre quem da equipe estava escalado no dia.
 export const INICIO_DIVISAO_PELA_ESCALA = '2026-12-05';
+
+// Comissão do upsell: individual, de quem vendeu.
+export const PERCENTUAL_UPSELL = 0.05;
 
 export interface EntradaFechamento {
   mes: string; // YYYY-MM-01
@@ -473,11 +481,15 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
   const infoprodutosSemOperador: { operador: string; valor: number }[] = [];
   for (const venda of entrada.infoprodutos ?? []) {
     if (venda.data < mes || venda.data > fimDoMes) continue;
-    const comissao = venda.valor * config.percentual_infoproduto;
+    const upsell = venda.tipo === 'upsell';
+    const comissao = venda.valor * (upsell ? PERCENTUAL_UPSELL : config.percentual_infoproduto);
     const nome = normalizarNome(venda.operador);
     const c = colaboradorNaData(nome, venda.data);
     const externo = externoPorNome.get(nome);
-    if (c) {
+    if (c && upsell) {
+      infoPorChave.set(c.id, (infoPorChave.get(c.id) ?? 0) + comissao);
+      somarNoDia(c.id, venda.data, 'info', comissao);
+    } else if (c) {
       const equipe = equipeNoDia(c, venda.data);
       const ativosNaData = (x: ColaboradorFechamento) =>
         (!x.data_admissao || x.data_admissao <= venda.data) &&

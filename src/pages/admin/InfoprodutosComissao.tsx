@@ -7,7 +7,9 @@ import {
 } from '../../features/schedules/useVendasInfoprodutos';
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { SecaoRecolhivel } from '../../components/SecaoRecolhivel';
-import { produtosInfoprodutos } from '../../lib/produtosInfoprodutos';
+import { PERCENTUAL_UPSELL, PLANOS_UPSELL, produtosInfoprodutos } from '../../lib/produtosInfoprodutos';
+
+type TipoVenda = 'infoproduto' | 'upsell';
 
 const classeCampo =
   'mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-tinta focus:border-esmeralda focus:outline-none focus:ring-1 focus:ring-esmeralda';
@@ -22,7 +24,8 @@ function dataBr(data: string) {
 }
 
 // Aba "Infoprodutos" do Comissionamento: lançamento das vendas (como a aba
-// Vendas Infoprodutos da planilha) e resumo por produto e operador.
+// Vendas Infoprodutos da planilha) e resumo por produto e operador. Dentro
+// dela, a aba "Upsell" (planos de valor fixo, comissão só de quem vendeu).
 export function InfoprodutosComissao({
   mes,
   operadores,
@@ -39,6 +42,12 @@ export function InfoprodutosComissao({
   const confirmar = useConfirm();
   const entradaArquivo = useRef<HTMLInputElement>(null);
   const [editando, setEditando] = useState<VendaInfoproduto | null>(null);
+  const [tipo, setTipo] = useState<TipoVenda>('infoproduto');
+  const upsell = tipo === 'upsell';
+  const vendas = info.vendas.filter((v) => v.tipo === tipo);
+  const excluidas = info.excluidas.filter((v) => v.tipo === tipo);
+  const pct = upsell ? PERCENTUAL_UPSELL : percentual;
+  const pendentesPorTipo = (t: TipoVenda) => info.vendas.filter((v) => v.tipo === t && v.status === 'pendente').length;
 
   async function depois(resultado: { erro: string | null }, sucesso: string) {
     if (resultado.erro) {
@@ -91,9 +100,9 @@ export function InfoprodutosComissao({
   }
 
   // Só as confirmadas contam no fechamento (e nos totais abaixo).
-  const pendentes = info.vendas.filter((v) => v.status === 'pendente');
-  const confirmadas = info.vendas.filter((v) => v.status === 'confirmada');
-  const recusadas = info.vendas.filter((v) => v.status === 'recusada');
+  const pendentes = vendas.filter((v) => v.status === 'pendente');
+  const confirmadas = vendas.filter((v) => v.status === 'confirmada');
+  const recusadas = vendas.filter((v) => v.status === 'recusada');
   const total = confirmadas.reduce((s, v) => s + v.valor, 0);
   const agrupar = (chave: (v: VendaInfoproduto) => string) => {
     const mapa = new Map<string, { nome: string; qtd: number; valor: number }>();
@@ -109,10 +118,38 @@ export function InfoprodutosComissao({
 
   return (
     <div className="space-y-6">
+      <div className="inline-flex rounded-lg bg-slate-100 p-1">
+        {(
+          [
+            ['infoproduto', 'Infoprodutos'],
+            ['upsell', 'Upsell'],
+          ] as const
+        ).map(([id, rotulo]) => (
+          <button
+            key={id}
+            onClick={() => {
+              setTipo(id);
+              setEditando(null);
+            }}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              tipo === id ? 'bg-white text-tinta shadow-sm' : 'text-slate-500 hover:text-tinta'
+            }`}
+          >
+            {rotulo}
+            {pendentesPorTipo(id) > 0 && (
+              <span className="ml-1.5 rounded-full bg-amber-500 px-1.5 text-xs text-white">{pendentesPorTipo(id)}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
       <div className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="font-display font-semibold text-tinta">{editando ? 'Editar venda' : 'Lançar venda'}</h2>
+        <h2 className="font-display font-semibold text-tinta">
+          {editando ? 'Editar venda' : upsell ? 'Lançar upsell' : 'Lançar venda'}
+        </h2>
         <FormularioVenda
-          key={editando?.id ?? 'nova'}
+          key={`${tipo}-${editando?.id ?? 'nova'}`}
+          upsell={upsell}
           inicial={editando}
           mes={mes}
           operadores={operadores}
@@ -200,7 +237,7 @@ export function InfoprodutosComissao({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Cartao titulo="Vendas confirmadas" valor={String(confirmadas.length)} />
         <Cartao titulo="Total vendido" valor={moeda(total)} />
-        <Cartao titulo={`Comissão (${Math.round(percentual * 1000) / 10}%)`} valor={moeda(total * percentual)} />
+        <Cartao titulo={`Comissão (${Math.round(pct * 1000) / 10}%)`} valor={moeda(total * pct)} />
       </div>
 
       {confirmadas.length > 0 && (
@@ -228,14 +265,14 @@ export function InfoprodutosComissao({
                   Carregando...
                 </td>
               </tr>
-            ) : info.vendas.length === 0 ? (
+            ) : vendas.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-center text-slate-400">
                   Nenhuma venda lançada neste mês.
                 </td>
               </tr>
             ) : (
-              info.vendas.map((v) => (
+              vendas.map((v) => (
                 <tr key={v.id} className={v.status === 'confirmada' ? '' : 'text-slate-400'}>
                   <td className="whitespace-nowrap px-3 py-2">
                     {dataBr(v.data)}
@@ -261,7 +298,7 @@ export function InfoprodutosComissao({
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">{moeda(v.valor)}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-slate-600">
-                    {v.status === 'confirmada' ? moeda(v.valor * percentual) : '—'}
+                    {v.status === 'confirmada' ? moeda(v.valor * pct) : '—'}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     {/* Recusada por engano (ou corrigida depois): volta a valer. */}
@@ -288,14 +325,14 @@ export function InfoprodutosComissao({
         </table>
       </div>
 
-      {info.excluidas.length > 0 && (
+      {excluidas.length > 0 && (
         <SecaoRecolhivel
-          titulo={`Vendas excluídas (${info.excluidas.length})`}
+          titulo={`Vendas excluídas (${excluidas.length})`}
           padraoAberta={false}
           descricao="Vendas deste mês que foram excluídas. Nada se perde: restaure se a exclusão foi por engano."
         >
           <ul className="divide-y divide-slate-100 text-sm">
-            {info.excluidas.map((v) => (
+            {excluidas.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
                   <span className="text-tinta">
@@ -321,6 +358,12 @@ export function InfoprodutosComissao({
         </SecaoRecolhivel>
       )}
 
+      {upsell ? (
+        <p className="text-xs text-slate-500">
+          A comissão do upsell ({Math.round(PERCENTUAL_UPSELL * 100)}% do valor) fica inteira com quem vendeu, sem
+          divisão com a equipe. Entra no fechamento na coluna de infoprodutos.
+        </p>
+      ) : (
       <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
         <input ref={entradaArquivo} type="file" accept=".xlsx,.xlsm,.xls" onChange={handleImportar} className="hidden" />
         <button
@@ -332,14 +375,16 @@ export function InfoprodutosComissao({
         </button>
         <span>
           Traz as vendas da aba "Vendas Infoprodutos" do Excel. A comissão de cada venda é dividida entre todos da
-          equipe do operador (no fim de semana, só entre ele e quem da equipe teve FTD no dia); operador externo (ex.: João) fica com ela inteira.
+          equipe do operador (no fim de semana, só entre ele e quem da equipe estava na escala do dia); operador externo (ex.: João) fica com ela inteira.
         </span>
       </div>
+      )}
     </div>
   );
 }
 
 function FormularioVenda({
+  upsell,
   inicial,
   mes,
   operadores,
@@ -347,6 +392,7 @@ function FormularioVenda({
   onSalvar,
   onCancelar,
 }: {
+  upsell: boolean;
   inicial: VendaInfoproduto | null;
   mes: string;
   operadores: string[];
@@ -357,6 +403,7 @@ function FormularioVenda({
   const vazio: NovaVendaInfoproduto = { data: mes, produto: '', email_lead: '', operador: '', valor: 0 };
   const [venda, setVenda] = useState<NovaVendaInfoproduto>(inicial ?? vazio);
   const [valorTexto, setValorTexto] = useState(inicial ? String(inicial.valor) : '');
+  const produtos = upsell ? PLANOS_UPSELL.map((p) => p.produto) : produtosInfoprodutos();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -386,16 +433,21 @@ function FormularioVenda({
         <select
           required
           value={venda.produto}
-          onChange={(e) => setVenda({ ...venda, produto: e.target.value })}
+          onChange={(e) => {
+            setVenda({ ...venda, produto: e.target.value });
+            // Upsell: o valor vem do plano.
+            const plano = PLANOS_UPSELL.find((p) => p.produto === e.target.value);
+            if (upsell && plano) setValorTexto(String(plano.valor));
+          }}
           className={classeCampo}
         >
           <option value="">Selecione</option>
-          {produtosInfoprodutos().map((p) => (
+          {produtos.map((p) => (
             <option key={p} value={p}>
               {p}
             </option>
           ))}
-          {venda.produto && !produtosInfoprodutos().includes(venda.produto) && (
+          {venda.produto && !produtos.includes(venda.produto) && (
             <option value={venda.produto}>{venda.produto}</option>
           )}
         </select>
@@ -442,7 +494,7 @@ function FormularioVenda({
           disabled={processando}
           className="rounded-md bg-esmeralda px-4 py-2 text-sm font-medium text-white hover:bg-esmeralda-dark disabled:opacity-60"
         >
-          {inicial ? 'Salvar alterações' : 'Lançar venda'}
+          {inicial ? 'Salvar alterações' : upsell ? 'Lançar upsell' : 'Lançar venda'}
         </button>
         {onCancelar && (
           <button type="button" onClick={onCancelar} className="text-sm font-medium text-slate-500 hover:text-tinta">

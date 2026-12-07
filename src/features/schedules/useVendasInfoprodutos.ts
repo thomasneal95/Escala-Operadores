@@ -15,6 +15,7 @@ export interface VendaInfoproduto {
   operador: string;
   valor: number;
   status: 'pendente' | 'confirmada' | 'recusada';
+  tipo: 'infoproduto' | 'upsell';
   // Preenchido quando o próprio operador registrou a venda pelo portal.
   colaborador_id: string | null;
 }
@@ -25,7 +26,7 @@ export interface VendaExcluida extends VendaInfoproduto {
   excluido_por: string | null;
 }
 
-export type NovaVendaInfoproduto = Omit<VendaInfoproduto, 'id' | 'status' | 'colaborador_id'>;
+export type NovaVendaInfoproduto = Omit<VendaInfoproduto, 'id' | 'status' | 'colaborador_id' | 'tipo'>;
 
 function ultimoDiaDoMes(mes: string) {
   const [a, m] = mes.split('-').map(Number);
@@ -46,7 +47,7 @@ export function useVendasInfoprodutos(mes: string) {
     const [vendasRes, pendentesRes, excluidasRes] = await Promise.all([
       supabase
         .from('vendas_infoprodutos')
-        .select('id, data, produto, email_lead, operador, valor, status, colaborador_id')
+        .select('id, data, produto, email_lead, operador, valor, status, colaborador_id, tipo')
         .gte('data', mes)
         .lte('data', ultimoDiaDoMes(mes))
         .order('data')
@@ -72,6 +73,8 @@ export function useVendasInfoprodutos(mes: string) {
         const d = e.dados as VendaInfoproduto;
         return {
           ...d,
+          // Excluídas antes de existir o upsell não têm o campo.
+          tipo: d.tipo ?? 'infoproduto',
           id: e.id,
           valor: Number(d.valor),
           excluido_em: e.excluido_em,

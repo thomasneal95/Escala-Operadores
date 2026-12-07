@@ -11,6 +11,7 @@ export interface MinhaVendaInfoproduto {
   email_lead: string | null;
   valor: number;
   status: 'pendente' | 'confirmada' | 'recusada';
+  tipo: 'infoproduto' | 'upsell';
 }
 
 export interface NovaVenda {
@@ -33,7 +34,7 @@ export function useMinhasVendasInfoprodutos(mes: string) {
   const carregar = useCallback(async () => {
     const { data } = await supabase
       .from('vendas_infoprodutos')
-      .select('id, data, produto, email_lead, valor, status')
+      .select('id, data, produto, email_lead, valor, status, tipo')
       .gte('data', mes)
       .lte('data', ultimoDiaDoMes(mes))
       .order('data', { ascending: false });

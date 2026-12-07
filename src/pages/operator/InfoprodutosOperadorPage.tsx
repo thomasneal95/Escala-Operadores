@@ -11,6 +11,8 @@ import { SeletorMes } from '../../components/SeletorMes';
 import {
   academyAtiva,
   INICIO_ACADEMY,
+  PERCENTUAL_UPSELL,
+  PLANOS_UPSELL,
   PRODUTO_ACADEMY,
   produtosInfoprodutos,
   VALORES_ACADEMY,
@@ -52,6 +54,11 @@ export function InfoprodutosOperadorPage() {
   const toast = useToast();
   const confirmar = useConfirm();
   const [novo, setNovo] = useState(academyAtiva);
+  const [tipo, setTipo] = useState<'infoproduto' | 'upsell'>('infoproduto');
+  const upsell = tipo === 'upsell';
+  // Upsell novo começa sem plano escolhido.
+  const vazioDoTipo = (t: 'infoproduto' | 'upsell'): NovaVenda =>
+    t === 'upsell' ? { data: hoje(), produto: '', email_lead: '', valor: 0 } : vazio();
 
   // Quem está com a página aberta na hora da virada passa para o formulário
   // novo sem precisar recarregar.
@@ -59,15 +66,18 @@ export function InfoprodutosOperadorPage() {
     if (novo) return;
     const espera = setTimeout(() => {
       setNovo(true);
-      if (!editando) setForm(vazio());
+      if (!editando && !upsell) setForm(vazio());
     }, Math.min(INICIO_ACADEMY - Date.now() + 1000, 2_000_000_000));
     return () => clearTimeout(espera);
-  }, [novo, editando]);
+  }, [novo, editando, upsell]);
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
     if (!(form.valor > 0) || !form.produto.trim() || !form.data) {
-      toast(novo ? 'Escolha o valor da venda.' : 'Preencha a data, o produto e o valor.', 'erro');
+      toast(
+        upsell ? 'Escolha o plano vendido.' : novo ? 'Escolha o valor da venda.' : 'Preencha a data, o produto e o valor.',
+        'erro'
+      );
       return;
     }
     const { erro } = editando ? await editar(editando, form) : await registrar(form);
@@ -76,12 +86,19 @@ export function InfoprodutosOperadorPage() {
       return;
     }
     toast(editando ? 'Venda atualizada.' : 'Venda registrada! Ela entra na comissão depois da conferência.');
-    setForm(vazio());
+    setForm(vazioDoTipo(tipo));
     setEditando(null);
     if (form.data.slice(0, 7) !== mes) setMes(form.data.slice(0, 7));
   }
 
+  function trocarTipo(t: 'infoproduto' | 'upsell') {
+    setTipo(t);
+    setEditando(null);
+    setForm(vazioDoTipo(t));
+  }
+
   function comecarEdicao(v: MinhaVendaInfoproduto) {
+    setTipo(v.tipo);
     setEditando(v.id);
     setForm({ data: v.data, produto: v.produto, email_lead: v.email_lead ?? '', valor: v.valor });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -99,12 +116,13 @@ export function InfoprodutosOperadorPage() {
     toast(erro ?? 'Venda excluída.', erro ? 'erro' : 'sucesso');
     if (editando === v.id) {
       setEditando(null);
-      setForm(vazio());
+      setForm(vazioDoTipo(tipo));
     }
   }
 
-  const totalConfirmado = vendas.filter((v) => v.status === 'confirmada').reduce((s, v) => s + v.valor, 0);
-  const pendentes = vendas.filter((v) => v.status === 'pendente').length;
+  const doTipo = vendas.filter((v) => v.tipo === tipo);
+  const totalConfirmado = doTipo.filter((v) => v.status === 'confirmada').reduce((s, v) => s + v.valor, 0);
+  const pendentes = doTipo.filter((v) => v.status === 'pendente').length;
 
   return (
     <div className="space-y-6">
@@ -117,9 +135,69 @@ export function InfoprodutosOperadorPage() {
         </p>
       </div>
 
+      <div className="inline-flex rounded-lg bg-slate-100 p-1">
+        {(
+          [
+            ['infoproduto', 'Infoprodutos'],
+            ['upsell', 'Upsell'],
+          ] as const
+        ).map(([id, rotulo]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => trocarTipo(id)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              tipo === id ? 'bg-white text-tinta shadow-sm' : 'text-slate-500 hover:text-tinta'
+            }`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={salvar} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
-        <p className="font-display font-semibold text-tinta">{editando ? 'Editar venda' : 'Registrar venda'}</p>
-        {novo ? (
+        <p className="font-display font-semibold text-tinta">
+          {editando ? 'Editar venda' : upsell ? 'Registrar upsell' : 'Registrar venda'}
+        </p>
+        {upsell ? (
+          <>
+            <div className="text-sm text-slate-700">
+              Plano
+              <div className="mt-1 grid gap-2 sm:grid-cols-3">
+                {PLANOS_UPSELL.map((plano) => {
+                  const escolhido = form.produto === plano.produto;
+                  return (
+                    <button
+                      key={plano.produto}
+                      type="button"
+                      onClick={() => setForm({ ...form, produto: plano.produto, valor: plano.valor })}
+                      className={`rounded-md border px-4 py-2 text-left transition ${
+                        escolhido
+                          ? 'border-esmeralda bg-esmeralda text-white'
+                          : 'border-slate-300 bg-white text-tinta hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="block font-medium">{plano.produto}</span>
+                      <span className={`text-sm tabular-nums ${escolhido ? 'text-white/80' : 'text-slate-500'}`}>
+                        {moeda(plano.valor)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="text-sm text-slate-700">
+              Data da venda
+              <p className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-tinta">
+                {dataBr(form.data)}
+                {form.data === hoje() && <span className="text-slate-400"> (hoje)</span>}
+              </p>
+            </div>
+            <p className="text-xs text-slate-500">
+              A comissão do upsell é de {Math.round(PERCENTUAL_UPSELL * 100)}% do valor e fica inteira com você.
+            </p>
+          </>
+        ) : novo ? (
           <>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="text-sm text-slate-700">
@@ -262,11 +340,11 @@ export function InfoprodutosOperadorPage() {
         </div>
         {carregando ? (
           <p className="mt-3 text-sm text-slate-400">Carregando...</p>
-        ) : vendas.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Nenhuma venda neste mês.</p>
+        ) : doTipo.length === 0 ? (
+          <p className="mt-3 text-sm text-slate-500">{upsell ? 'Nenhum upsell neste mês.' : 'Nenhuma venda neste mês.'}</p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100">
-            {vendas.map((v) => (
+            {doTipo.map((v) => (
               <li key={v.id} className="py-3 text-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
