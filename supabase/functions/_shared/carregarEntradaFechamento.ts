@@ -4,6 +4,7 @@ import type {
   EntradaFechamento,
   Venda,
 } from "./calculoFechamento.ts";
+import { INICIO_DIVISAO_PELA_ESCALA } from "./calculoFechamento.ts";
 
 // Carrega do banco tudo o que o cálculo do fechamento precisa para um mês
 // (usado pelo fechamento do admin e pelos "meus ganhos" do operador, para os
@@ -67,6 +68,7 @@ export async function carregarEntradaFechamento(
     acertosRes,
     desligadosForaRes,
     faltasRes,
+    escaladosRes,
   ] =
     await Promise.all([
       db
@@ -99,6 +101,12 @@ export async function carregarEntradaFechamento(
         .eq("justificada", false)
         .gte("data", mes)
         .lte("data", ultimoDiaDoMes(mes)),
+      db
+        .from("escalas")
+        .select("colaborador_id, data")
+        .gte("data", mes > INICIO_DIVISAO_PELA_ESCALA ? mes : INICIO_DIVISAO_PELA_ESCALA)
+        .lte("data", ultimoDiaDoMes(mes))
+        .limit(10000),
     ]);
 
   const falha = [
@@ -112,6 +120,7 @@ export async function carregarEntradaFechamento(
     acertosRes,
     desligadosForaRes,
     faltasRes,
+    escaladosRes,
   ].find(
     (r) => r.error
   );
@@ -168,6 +177,7 @@ export async function carregarEntradaFechamento(
       (acertosRes.data ?? []).map((a) => [a.colaborador_id, Number(a.valor_pago)])
     ),
     faltasNaoJustificadas: faltasRes.data ?? [],
+    escalados: escaladosRes.data ?? [],
     infoprodutos: (infoprodutosRes.data ?? []).map((v) => ({
       data: v.data,
       operador: v.operador,

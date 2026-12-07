@@ -25,6 +25,9 @@
 //     dividido igualmente entre todos da equipe do vendedor na data; no fim
 //     de semana, só entre quem da equipe teve FTD no dia, mais quem vendeu
 //     (o externo pago por FTD, ex.: João, fica com tudo). Soma no salário.
+//     A partir de INICIO_DIVISAO_PELA_ESCALA (05/12/2026, fim do FTD), no fim
+//     de semana a divisão é entre quem da equipe estava na escala do dia
+//     (mais quem vendeu), tirando quem tem falta não justificada.
 //   - Falta não justificada (a partir de INICIO_REGRA_FALTAS): naquele dia a
 //     pessoa sai da divisão da comissão da equipe (FTDs e infoprodutos). Os
 //     FTDs dela continuam contando para o bolo da equipe. No fim de semana,
@@ -242,6 +245,10 @@ const arredondar = (v: number) => Math.round(v * 100) / 100 || 0;
 // Faltas não justificadas só tiram a pessoa da divisão a partir desta data.
 export const INICIO_REGRA_FALTAS = '2026-11-01';
 
+// A partir desta data não há mais FTD: no fim de semana, a venda de
+// infoproduto é dividida entre quem da equipe estava escalado no dia.
+export const INICIO_DIVISAO_PELA_ESCALA = '2026-12-05';
+
 export interface EntradaFechamento {
   mes: string; // YYYY-MM-01
   vendas: Venda[];
@@ -259,6 +266,8 @@ export interface EntradaFechamento {
   acertosPagos?: Map<string, number>;
   // Faltas não justificadas do mês (colaborador_id + data).
   faltasNaoJustificadas?: { colaborador_id: string; data: string }[];
+  // Quem estava escalado em cada dia (a partir de INICIO_DIVISAO_PELA_ESCALA).
+  escalados?: { colaborador_id: string; data: string }[];
   config: ConfiguracaoComissao;
   // Detalhe dia a dia de uma pessoa (portal do operador).
   detalheDe?: string;
@@ -457,6 +466,8 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
     }
   }
 
+  const escalados = new Set((entrada.escalados ?? []).map((e) => `${e.colaborador_id}|${e.data}`));
+
   // Comissão de infoprodutos (só vendas com data dentro do mês).
   const infoPorChave = new Map<string, number>();
   const infoprodutosSemOperador: { operador: string; valor: number }[] = [];
@@ -471,10 +482,14 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
       const ativosNaData = (x: ColaboradorFechamento) =>
         (!x.data_admissao || x.data_admissao <= venda.data) &&
         (!x.desativado_em || x.desativado_em >= venda.data);
-      // No fim de semana, como nos FTDs, só entra quem trabalhou no dia
-      // (teve FTD) — e sempre quem vendeu.
+      // No fim de semana só entra quem trabalhou no dia — e sempre quem
+      // vendeu. Até 04/12/2026: quem teve FTD; depois: quem estava escalado.
       const trabalhou = (x: ColaboradorFechamento) =>
-        !ehFimDeSemana(venda.data) || x.id === c.id || ftdsPorColaboradorEDia.has(`${x.id}|${venda.data}`);
+        !ehFimDeSemana(venda.data) ||
+        x.id === c.id ||
+        (venda.data >= INICIO_DIVISAO_PELA_ESCALA
+          ? escalados.has(`${x.id}|${venda.data}`)
+          : ftdsPorColaboradorEDia.has(`${x.id}|${venda.data}`));
       let membros = [c];
       if (equipe) {
         const daEquipe = colaboradores.filter((x) => ativosNaData(x) && equipeNoDia(x, venda.data) === equipe);
