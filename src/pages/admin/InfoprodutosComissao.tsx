@@ -43,6 +43,7 @@ export function InfoprodutosComissao({
   const entradaArquivo = useRef<HTMLInputElement>(null);
   const [editando, setEditando] = useState<VendaInfoproduto | null>(null);
   const [tipo, setTipo] = useState<TipoVenda>('infoproduto');
+  const [busca, setBusca] = useState('');
   const upsell = tipo === 'upsell';
   const vendas = info.vendas.filter((v) => v.tipo === tipo);
   const excluidas = info.excluidas.filter((v) => v.tipo === tipo);
@@ -103,6 +104,11 @@ export function InfoprodutosComissao({
   const pendentes = vendas.filter((v) => v.status === 'pendente');
   const confirmadas = vendas.filter((v) => v.status === 'confirmada');
   const recusadas = vendas.filter((v) => v.status === 'recusada');
+  // Busca por e-mail do lead: filtra só a tabela (os totais seguem o mês todo).
+  const termo = busca.trim().toLowerCase();
+  const vendasVisiveis = termo
+    ? vendas.filter((v) => (v.email_lead ?? '').toLowerCase().includes(termo))
+    : vendas;
   const total = confirmadas.reduce((s, v) => s + v.valor, 0);
   const agrupar = (chave: (v: VendaInfoproduto) => string) => {
     const mapa = new Map<string, { nome: string; qtd: number; valor: number }>();
@@ -247,6 +253,22 @@ export function InfoprodutosComissao({
         </div>
       )}
 
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar pelo e-mail do lead"
+          aria-label="Buscar pelo e-mail do lead"
+          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-tinta focus:border-esmeralda focus:outline-none focus:ring-1 focus:ring-esmeralda sm:max-w-sm"
+        />
+        {termo && (
+          <span className="text-sm text-slate-500">
+            {vendasVisiveis.length} venda(s) encontrada(s) neste mês
+          </span>
+        )}
+      </div>
+
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
@@ -265,14 +287,14 @@ export function InfoprodutosComissao({
                   Carregando...
                 </td>
               </tr>
-            ) : vendas.length === 0 ? (
+            ) : vendasVisiveis.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-center text-slate-400">
-                  Nenhuma venda lançada neste mês.
+                  {termo ? 'Nenhuma venda deste mês com esse e-mail.' : 'Nenhuma venda lançada neste mês.'}
                 </td>
               </tr>
             ) : (
-              vendas.map((v) => (
+              vendasVisiveis.map((v) => (
                 <tr key={v.id} className={v.status === 'confirmada' ? '' : 'text-slate-400'}>
                   <td className="whitespace-nowrap px-3 py-2">
                     {dataBr(v.data)}
