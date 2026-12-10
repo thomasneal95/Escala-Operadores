@@ -204,7 +204,7 @@ export function PainelQualidade({
         {focoFalha && (
           <button
             onClick={() => setFocoFalha(null)}
-            className="flex items-center gap-1.5 rounded-full bg-[#FDEEE4] px-3 py-1.5 text-xs font-medium text-[#8A3712] hover:bg-[#FBE0CF]"
+            className="flex items-center gap-1.5 rounded-full bg-[#3A2012] px-3 py-1.5 text-xs font-medium text-[#FFB98A] hover:bg-[#4A2915]"
           >
             Foco: {focoFalha}
             <span aria-hidden>✕</span>
@@ -316,7 +316,7 @@ export function PainelQualidade({
                             { rotulo: 'Baixa', valor: g.baixa, cor: COR_GRAVIDADE.baixa, textoClaro: false },
                             { rotulo: 'Média', valor: g.media, cor: COR_GRAVIDADE.media },
                             { rotulo: 'Alta', valor: g.alta, cor: COR_GRAVIDADE.alta },
-                            { rotulo: 'Sem gravidade', valor: g.sem, cor: '#C5CCD3', textoClaro: false },
+                            { rotulo: 'Sem gravidade', valor: g.sem, cor: '#8E9AB0', textoClaro: false },
                           ]}
                           onDica={mostrarEm}
                           onSairDica={esconder}
@@ -327,7 +327,7 @@ export function PainelQualidade({
                               { rotulo: 'Baixa', cor: COR_GRAVIDADE.baixa, valor: fmt.int(g.baixa) },
                               { rotulo: 'Média', cor: COR_GRAVIDADE.media, valor: fmt.int(g.media) },
                               { rotulo: 'Alta', cor: COR_GRAVIDADE.alta, valor: fmt.int(g.alta) },
-                              ...(g.sem > 0 ? [{ rotulo: 'Sem gravidade', cor: '#C5CCD3', valor: fmt.int(g.sem) }] : []),
+                              ...(g.sem > 0 ? [{ rotulo: 'Sem gravidade', cor: '#8E9AB0', valor: fmt.int(g.sem) }] : []),
                             ]}
                           />
                         </div>
@@ -547,7 +547,7 @@ function TileGraves({ kpi, anterior }: { kpi: Indicadores; anterior: Indicadores
     <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,31,56,0.04)]">
       <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Falhas de gravidade alta</p>
       <p className="mt-1 font-display text-4xl font-semibold leading-tight text-tinta">{fmt.pct(kpi.pctGraves)}</p>
-      <div className="mt-2 h-1.5 w-full rounded-full bg-[#FBE6D6]" aria-hidden>
+      <div className="mt-2 h-1.5 w-full rounded-full bg-[#2A1A12]" aria-hidden>
         <div className="h-1.5 rounded-full" style={{ width: `${pct * 100}%`, background: COR_GRAVIDADE.alta }} />
       </div>
       <p className="mt-1.5 text-xs text-slate-500">
@@ -583,7 +583,7 @@ function Delta({
   if (Math.abs(diff) < 1e-9) return <p className={`mt-2 text-xs ${base}`}>= igual ao período anterior</p>;
   const sobe = diff > 0;
   const bom = neutro ? null : sobe === melhorSobe;
-  const cor = bom === null ? (escuro ? 'text-white/80' : 'text-slate-600') : bom ? (escuro ? 'text-[#7FD4AE]' : 'text-[#0F7A3D]') : escuro ? 'text-[#FFB4A8]' : 'text-[#B42318]';
+  const cor = bom === null ? (escuro ? 'text-white/80' : 'text-slate-600') : bom ? (escuro ? 'text-[#7FD4AE]' : 'text-[#5FF0B0]') : escuro ? 'text-[#FFB4A8]' : 'text-[#FF8A80]';
   return (
     <p className={`mt-2 text-xs ${base}`}>
       <span className={`font-semibold ${cor}`}>
@@ -753,7 +753,7 @@ function TabelaOperadores({
               <td className="px-2 py-2.5 text-right">
                 <span className="font-display text-base font-semibold tabular-nums text-tinta">{fmt.nota(l.notaMedia)}</span>
                 {l.tendencia !== null && Math.abs(l.tendencia) >= 0.05 && (
-                  <span className={`ml-1.5 text-xs font-medium ${l.tendencia > 0 ? 'text-[#0F7A3D]' : 'text-[#B42318]'}`}>
+                  <span className={`ml-1.5 text-xs font-medium ${l.tendencia > 0 ? 'text-[#5FF0B0]' : 'text-[#FF8A80]'}`}>
                     {l.tendencia > 0 ? '▲' : '▼'}
                     {fmt.dec(Math.abs(l.tendencia))}
                   </span>
@@ -767,7 +767,7 @@ function TabelaOperadores({
               </td>
               <td className="px-2 py-2.5">
                 {l.principalFalha ? (
-                  <span className="inline-block max-w-44 truncate rounded-full bg-[#FDEEE4] px-2 py-0.5 text-xs text-[#8A3712]">
+                  <span className="inline-block max-w-44 truncate rounded-full bg-[#3A2012] px-2 py-0.5 text-xs text-[#FFB98A]">
                     {l.principalFalha}
                   </span>
                 ) : (

@@ -103,7 +103,7 @@ function MeusFtds({ dados }: { dados: MeuFechamento }) {
                 key={dia}
                 title={`${dataBr(dia)}: ${ftds} FTDs`}
                 className="rounded-md border border-slate-200 px-1 py-1.5"
-                style={{ background: ftds ? `rgba(47, 155, 214, ${0.1 + (ftds / maximo) * 0.45})` : '#ffffff' }}
+                style={{ background: ftds ? `rgba(47, 155, 214, ${0.1 + (ftds / maximo) * 0.45})` : '#0C111C' }}
               >
                 <p className="text-[10px] text-slate-500">{Number(dia.slice(8))}</p>
                 <p className="font-semibold text-tinta">{ftds || '–'}</p>

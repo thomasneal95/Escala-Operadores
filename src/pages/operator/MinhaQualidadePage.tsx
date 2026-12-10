@@ -197,7 +197,7 @@ export function MinhaQualidadePage() {
                       <li key={m.categoria}>
                         <div className="flex items-center justify-between gap-2 text-sm">
                           <span className="text-tinta">{m.categoria}</span>
-                          <span className="shrink-0 rounded-full bg-[#FDEEE4] px-2 py-0.5 text-xs text-[#8A3712]">
+                          <span className="shrink-0 rounded-full bg-[#3A2012] px-2 py-0.5 text-xs text-[#FFB98A]">
                             {maisGrave ? `${rotuloGravidade[maisGrave]} · ` : ''}
                             {m.total}×
                           </span>
@@ -297,7 +297,7 @@ function Anel({ nota }: { nota: number | null }) {
   const fracao = nota === null ? 0 : Math.max(0, Math.min(1, nota / 10));
   return (
     <svg width="96" height="96" viewBox="0 0 96 96" className="shrink-0" role="img" aria-label={`Nota ${fmt.nota(nota)} de 10`}>
-      <circle cx="48" cy="48" r={r} fill="none" stroke="#E6F1EC" strokeWidth="9" />
+      <circle cx="48" cy="48" r={r} fill="none" stroke="#14432F" strokeWidth="9" />
       <circle
         cx="48"
         cy="48"
@@ -310,7 +310,7 @@ function Anel({ nota }: { nota: number | null }) {
         transform="rotate(-90 48 48)"
         className="transition-[stroke-dasharray] duration-700"
       />
-      <text x="48" y="47" textAnchor="middle" dominantBaseline="middle" className="font-display" fontSize="24" fontWeight={600} fill="#101F38">
+      <text x="48" y="47" textAnchor="middle" dominantBaseline="middle" className="font-display" fontSize="24" fontWeight={600} fill="#E8EEF6">
         {fmt.nota(nota)}
       </text>
       <text x="48" y="66" textAnchor="middle" fontSize="11" fill={COR.textoMudo}>
@@ -324,7 +324,7 @@ function Variacao({ atual, anterior, mes }: { atual: number; anterior: number; m
   const diff = atual - anterior;
   if (Math.abs(diff) < 0.05) return <p className="mt-1 text-sm text-slate-500">= igual a {mes}</p>;
   return (
-    <p className={`mt-1 text-sm font-medium ${diff > 0 ? 'text-[#0F7A3D]' : 'text-[#B42318]'}`}>
+    <p className={`mt-1 text-sm font-medium ${diff > 0 ? 'text-[#5FF0B0]' : 'text-[#FF8A80]'}`}>
       {diff > 0 ? '▲' : '▼'} {fmt.dec(Math.abs(diff))} <span className="font-normal text-slate-500">vs {mes}</span>
     </p>
   );
@@ -398,7 +398,7 @@ function EvolucaoSvg({
             <title>{`${fmt.data(p.data)}: ${fmt.nota(p.nota)}`}</title>
           </circle>
           {(i === ultimo || pontos.length <= Math.floor(largura / 48)) && (
-            <text x={x(i)} y={y(p.nota) - 11} textAnchor="middle" fontSize={12} fontWeight={i === ultimo ? 700 : 500} fill="#101F38">
+            <text x={x(i)} y={y(p.nota) - 11} textAnchor="middle" fontSize={12} fontWeight={i === ultimo ? 700 : 500} fill="#E8EEF6">
               {fmt.nota(p.nota)}
             </text>
           )}
@@ -466,7 +466,7 @@ function TopicoLinha({
     <li className="flex gap-2.5">
       <span
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-          positivo ? 'bg-esmeralda-light text-esmeralda-dark' : 'bg-[#FDEEE4] text-[#8A3712]'
+          positivo ? 'bg-esmeralda-light text-esmeralda-dark' : 'bg-[#3A2012] text-[#FFB98A]'
         }`}
         aria-label={positivo ? 'Ponto positivo' : 'Ponto de melhoria'}
       >
@@ -475,7 +475,7 @@ function TopicoLinha({
       <div className="min-w-0">
         <p className="text-sm font-medium text-tinta">
           {categoria}
-          {gravidade && <span className="ml-1.5 text-xs font-normal text-[#8A3712]">gravidade {rotuloGravidade[gravidade]}</span>}
+          {gravidade && <span className="ml-1.5 text-xs font-normal text-[#FFB98A]">gravidade {rotuloGravidade[gravidade]}</span>}
         </p>
         <p className="text-sm text-slate-600">{descricao}</p>
         {exemplo && <p className="mt-0.5 text-xs italic text-slate-400">{exemplo}</p>}

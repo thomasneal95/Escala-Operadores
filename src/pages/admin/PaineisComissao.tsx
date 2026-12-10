@@ -6,9 +6,9 @@ import type { DadosFechamento } from '../../features/schedules/useFechamentoMens
 
 // Paleta categórica (validada para daltonismo nos pares vizinhos). A cor
 // segue a equipe pela ordem alfabética do mês, nunca pelo ranking.
-const CORES_EQUIPES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+const CORES_EQUIPES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#4CC24C', '#8B7BFF', '#e34948'];
 const COR_UNICA = '#2a78d6';
-const SUPERFICIE = '#ffffff';
+const SUPERFICIE = '#0C111C';
 
 const diasSemana = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
@@ -335,7 +335,7 @@ function ComissaoPorDia({
             role="img"
             aria-label="Comissão por dia e equipe"
           >
-            <line x1={0} x2={dias.length * (largura + espaco)} y1={altura} y2={altura} stroke="#e2e8f0" />
+            <line x1={0} x2={dias.length * (largura + espaco)} y1={altura} y2={altura} stroke="rgba(232,238,246,0.1)" />
             {dias.map((d, i) => {
               const x = i * (largura + espaco) + 4;
               let y = altura;
@@ -472,8 +472,8 @@ function Insights({
                   title={`${dataCurta(dia)}: ${ftds} FTDs`}
                   className={`rounded-md border px-1 py-1.5 ${destacado ? '' : 'opacity-30'}`}
                   style={{
-                    borderColor: '#e2e8f0',
-                    background: ftds ? `rgba(42, 120, 214, ${0.08 + intensidade * 0.45})` : '#ffffff',
+                    borderColor: 'rgba(232,238,246,0.08)',
+                    background: ftds ? `rgba(42, 120, 214, ${0.08 + intensidade * 0.45})` : '#0C111C',
                   }}
                 >
                   <p className="text-[10px] text-slate-500">{Number(dia.slice(8))}</p>
@@ -574,7 +574,7 @@ function Projecao({ dados }: { dados: DadosFechamento }) {
           </span>
         </div>
         <svg width={dias.length * 24 + 8} height={altura + 20} role="img" aria-label="FTDs realizados e projetados por dia">
-          <line x1={0} x2={dias.length * 24} y1={altura} y2={altura} stroke="#e2e8f0" />
+          <line x1={0} x2={dias.length * 24} y1={altura} y2={altura} stroke="rgba(232,238,246,0.1)" />
           {dias.map((d, i) => {
             const realizado = i < decorridos || d === dados.ultimaData;
             const valor = realizado ? ftdsDoDia.get(d) ?? 0 : media;

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type MouseEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuth } from '../features/auth/AuthContext';
 
 // Motivo devolvido pelo Supabase Auth → mensagem para quem está entrando.
@@ -20,90 +20,48 @@ function mensagemDeErro(codigo: string) {
   }
 }
 
-const destaques = [
-  {
-    titulo: 'Escala e trocas',
-    texto: 'Seu rodízio, turnos e trocas com os colegas em um só lugar.',
-    icone: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-        <rect x="3" y="4.5" width="18" height="16" rx="2" />
-        <path d="M3 9.5h18M8 3v3M16 3v3" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    titulo: 'Desempenho e ganhos',
-    texto: 'Acompanhe resultados e comissões mês a mês.',
-    icone: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-        <path d="M3 17l5-5 4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M15 7h5v5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    titulo: 'Qualidade',
-    texto: 'Feedbacks claros e desafios para evoluir sempre.',
-    icone: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-        <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.5Z" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-];
-
-// Fundo animado: duas manchas de luz nas cores da marca, se movendo devagar.
-function Aurora() {
+// Eclipse: disco escuro com um anel de luz girando e um texto em volta.
+// É a peça central da identidade visual (fica atrás do formulário).
+function Eclipse() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <div
+      className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(860px,135vmin)] -translate-x-1/2 -translate-y-1/2"
+      aria-hidden
+    >
+      {/* Brilho difuso girando */}
       <div
-        className="absolute -left-1/4 -top-1/4 h-[70vmax] w-[70vmax] rounded-full opacity-50 blur-[100px]"
+        className="eclipse-giro absolute inset-[6%] rounded-full opacity-60 blur-[70px]"
         style={{
-          background: 'radial-gradient(circle, var(--color-esmeralda) 0%, transparent 65%)',
-          animation: 'aurora-a 18s ease-in-out infinite',
+          background:
+            'conic-gradient(from 0deg, transparent 0deg, transparent 200deg, var(--color-esmeralda) 280deg, var(--color-ceruleo) 318deg, transparent 350deg)',
         }}
       />
+      {/* Anel fino de luz */}
       <div
-        className="absolute -bottom-1/3 -right-1/4 h-[75vmax] w-[75vmax] rounded-full opacity-45 blur-[110px]"
+        className="eclipse-giro eclipse-anel absolute inset-0 rounded-full"
         style={{
-          background: 'radial-gradient(circle, var(--color-ceruleo) 0%, transparent 62%)',
-          animation: 'aurora-b 22s ease-in-out infinite',
+          background:
+            'conic-gradient(from 0deg, transparent 0deg, transparent 180deg, rgb(52 232 160 / 0.2) 240deg, var(--color-esmeralda) 300deg, #ffffff 330deg, transparent 336deg)',
         }}
       />
-      {/* Grade fina, sumindo nas bordas */}
+      <div className="absolute inset-0 rounded-full border border-white/[0.06]" />
+      {/* Disco */}
       <div
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgb(255 255 255) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px)',
-          backgroundSize: '56px 56px',
-          maskImage: 'radial-gradient(ellipse at center, black 20%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at center, black 20%, transparent 75%)',
-        }}
+        className="absolute inset-[15%] rounded-full border border-white/[0.06]"
+        style={{ background: 'radial-gradient(circle at 50% 120%, #0A1A16 0%, #020306 62%)' }}
       />
+      {/* Texto em volta */}
+      <svg viewBox="0 0 100 100" className="eclipse-giro-lento absolute inset-0 h-full w-full overflow-visible">
+        <defs>
+          <path id="eclipse-trilha" d="M50,50 m-41.5,0 a41.5,41.5 0 1,1 83,0 a41.5,41.5 0 1,1 -83,0" />
+        </defs>
+        <text fontFamily="JetBrains Mono, monospace" fontSize="1.45" letterSpacing="0.85" fill="rgb(232 238 246 / 0.34)">
+          <textPath href="#eclipse-trilha">
+            BEM-VINDO(A) DE VOLTA ✦ JORNADA 360 ✦ ESCALA ✦ TROCAS ✦ GANHOS ✦ INFOPRODUTOS ✦ QUALIDADE ✦ BEM-VINDO(A) DE VOLTA ✦ JORNADA 360 ✦
+          </textPath>
+        </text>
+      </svg>
     </div>
-  );
-}
-
-// "360": anéis em órbita com pontos girando em velocidades diferentes.
-function Orbitas() {
-  const aneis = [
-    { r: 150, duracao: 38, cor: 'var(--color-esmeralda)', inicio: 0 },
-    { r: 205, duracao: 54, cor: 'var(--color-ceruleo)', inicio: 120 },
-    { r: 260, duracao: 72, cor: '#ffffff', inicio: 240 },
-  ];
-  return (
-    <svg viewBox="-280 -280 560 560" className="h-full w-full" aria-hidden>
-      {aneis.map((a, i) => (
-        <g key={a.r} transform={`rotate(${a.inicio})`}>
-          <circle r={a.r} fill="none" stroke="white" strokeOpacity={0.08} strokeDasharray={i === 1 ? '2 6' : undefined} />
-          <g style={{ transformOrigin: '0 0', animation: `orbita ${a.duracao}s linear infinite` }}>
-            <circle cx={a.r} cy={0} r={5} fill={a.cor} />
-            <circle cx={a.r} cy={0} r={14} fill={a.cor} opacity={0.18} />
-          </g>
-        </g>
-      ))}
-    </svg>
   );
 }
 
@@ -129,112 +87,39 @@ export function LoginPage() {
     }
   }
 
-  // Brilho que segue o cursor dentro do cartão.
-  function moverBrilho(e: MouseEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }
-
   const classeCampo =
-    'h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-[15px] text-tinta shadow-sm placeholder:text-slate-400';
+    'h-12 w-full rounded-full border border-white/10 bg-vacuo/80 pl-11 pr-4 text-[15px] text-tinta placeholder:text-slate-400';
 
   return (
-    <div className="relative flex min-h-screen bg-tinta-950">
-      {/* Painel da marca — desktop */}
-      <section className="fundo-navegacao relative hidden flex-1 overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <Aurora />
-        <div className="pointer-events-none absolute -right-48 top-1/2 h-[640px] w-[640px] -translate-y-1/2 opacity-90">
-          <Orbitas />
-        </div>
+    <div className="fundo-app relative flex min-h-screen items-center justify-center overflow-hidden p-5">
+      <Eclipse />
 
-        <div className="animate-fade-in-up relative flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.07] ring-1 ring-white/10 backdrop-blur">
-            <img src="/favicon.svg" alt="" className="h-6 w-6" />
-          </span>
-          <span className="font-display text-lg font-semibold tracking-tight text-white">Jornada 360</span>
-        </div>
+      {/* Marcações nos cantos */}
+      <div className="animate-fade-in absolute left-6 top-6 flex items-center gap-3 topo-seguro sm:left-10 sm:top-9">
+        <img src="/favicon.svg" alt="" className="h-7 w-7" />
+        <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-slate-400">Jornada 360</span>
+      </div>
+      <p className="absolute bottom-6 left-6 hidden max-w-sm font-titulo text-3xl font-extralight leading-[1.05] tracking-[-0.05em] text-tinta/90 lg:block xl:bottom-10 xl:left-10 xl:text-[40px]">
+        Sua escala,
+        <br />
+        seus <span className="italic text-transparent [-webkit-text-stroke:1px_var(--color-esmeralda)]">ganhos.</span>
+      </p>
+      <p className="absolute bottom-6 right-6 hidden font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500 sm:block xl:bottom-10 xl:right-10">
+        © {new Date().getFullYear()} Jornada 360
+      </p>
 
-        <div className="relative max-w-lg">
-          <p className="animate-fade-in-up font-mono text-xs font-medium uppercase tracking-[0.25em] text-esmeralda">
-            Operação em movimento
-          </p>
-          <h1
-            className="animate-fade-in-up mt-4 font-display text-5xl font-semibold leading-[1.05] tracking-tight text-white xl:text-6xl"
-            style={{ animationDelay: '60ms', animationFillMode: 'backwards' }}
-          >
-            Sua jornada,
-            <br />
-            <span className="bg-gradient-to-r from-esmeralda via-[#5fd3a5] to-ceruleo bg-clip-text text-transparent">
-              em 360°.
-            </span>
-          </h1>
-          <ul className="mt-10 space-y-5">
-            {destaques.map((d, i) => (
-              <li
-                key={d.titulo}
-                className="animate-fade-in-up flex items-start gap-4"
-                style={{ animationDelay: `${140 + i * 80}ms`, animationFillMode: 'backwards' }}
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-esmeralda ring-1 ring-white/10">
-                  <span className="h-5 w-5">{d.icone}</span>
-                </span>
-                <span>
-                  <span className="block font-medium text-white">{d.titulo}</span>
-                  <span className="block text-sm text-slate-400">{d.texto}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Formulário, dentro do disco do eclipse */}
+      <div className="animate-fade-in-up relative z-10 w-full max-w-[340px]">
+          <div className="relative text-center">
+            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-esmeralda">Acesso</p>
+            <h1 className="mt-3 font-titulo text-[26px] font-light tracking-[-0.04em] text-tinta">
+              Acesse sua conta
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-400">Entre com seu e-mail e senha.</p>
 
-        <p className="relative font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-          © {new Date().getFullYear()} Jornada 360
-        </p>
-      </section>
-
-      {/* Formulário */}
-      <section className="relative flex flex-1 items-center justify-center overflow-hidden p-5 lg:max-w-[560px] lg:bg-nuvem lg:p-12">
-        <div className="lg:hidden">
-          <Aurora />
-        </div>
-        <div
-          className="pointer-events-none absolute inset-0 hidden lg:block"
-          aria-hidden
-          style={{
-            background:
-              'radial-gradient(30rem 22rem at 100% 0%, rgb(47 155 214 / 0.10), transparent 70%), radial-gradient(26rem 20rem at 0% 100%, rgb(26 163 107 / 0.10), transparent 70%)',
-          }}
-        />
-
-        <div
-          onMouseMove={moverBrilho}
-          className="animate-fade-in-up group relative z-10 w-full max-w-sm overflow-hidden rounded-[1.75rem] border border-white/15 bg-white/95 p-8 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-10 lg:max-w-[400px] lg:border-tinta/[0.06] lg:bg-white lg:shadow-xl"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-            style={{
-              background:
-                'radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(26 163 107 / 0.08), transparent 45%)',
-            }}
-          />
-
-          <div className="relative">
-            <div className="flex items-center gap-3 lg:hidden">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tinta shadow-md">
-                <img src="/favicon.svg" alt="" className="h-6 w-6" />
-              </span>
-              <span className="font-display text-lg font-semibold tracking-tight text-tinta">Jornada 360</span>
-            </div>
-
-            <h2 className="mt-7 font-display text-[1.75rem] font-semibold tracking-tight text-tinta lg:mt-0">
-              Bem-vindo(a) de volta
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-500">Entre com sua conta para continuar.</p>
-
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <form onSubmit={handleSubmit} className="mt-7 space-y-4 text-left">
               <div>
-                <label htmlFor="email" className="text-sm font-medium text-slate-700">
+                <label htmlFor="email" className="pl-4 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400">
                   E-mail
                 </label>
                 <div className="relative mt-1.5">
@@ -256,7 +141,7 @@ export function LoginPage() {
               </div>
 
               <div>
-                <label htmlFor="senha" className="text-sm font-medium text-slate-700">
+                <label htmlFor="senha" className="pl-4 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400">
                   Senha
                 </label>
                 <div className="relative mt-1.5">
@@ -277,7 +162,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setMostrarSenha((atual) => !atual)}
-                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/[0.06] hover:text-tinta"
                     aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
                   >
                     {mostrarSenha ? (
@@ -299,7 +184,7 @@ export function LoginPage() {
               </div>
 
               {erro && (
-                <p className="animate-fade-in flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                <p className="animate-fade-in flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="mt-0.5 h-4 w-4 shrink-0">
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 7.5v5M12 16h.01" strokeLinecap="round" />
@@ -311,11 +196,11 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="group/botao relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-esmeralda font-medium text-white transition hover:bg-esmeralda-dark disabled:cursor-not-allowed disabled:opacity-70"
+                className="group/botao relative !mt-6 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-esmeralda font-semibold text-white shadow-[0_10px_40px_-10px_rgb(52_232_160/0.7)] transition hover:bg-esmeralda-dark disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {enviando ? (
                   <>
-                    <span className="animate-orbita h-4 w-4 rounded-full border-2 border-white/30 border-t-white" />
+                    <span className="animate-orbita h-4 w-4 rounded-full border-2 border-vacuo/30 border-t-vacuo" />
                     Entrando...
                   </>
                 ) : (
@@ -329,12 +214,11 @@ export function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-8 text-center text-xs text-slate-400">
+            <p className="mt-6 text-center text-xs text-slate-500">
               Esqueceu sua senha? Fale com o administrador da sua equipe.
             </p>
           </div>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

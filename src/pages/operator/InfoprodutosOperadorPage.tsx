@@ -243,7 +243,7 @@ export function InfoprodutosOperadorPage() {
                     aria-label={`${moeda(valor)}${cupom ? ' com cupom' : ''}`}
                     className={`relative flex h-[76px] w-[calc(25%-0.5625rem)] flex-col items-center justify-center rounded-xl border transition-all duration-200 ease-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-esmeralda focus-visible:ring-offset-2 ${
                       escolhido
-                        ? 'border-tinta bg-gradient-to-br from-tinta-light to-tinta-950 text-white shadow-lg'
+                        ? 'border-esmeralda/60 bg-gradient-to-br from-tinta-light to-tinta-950 text-white shadow-[0_10px_30px_-12px_rgba(52,232,160,0.55)]'
                         : !liberado
                           ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
                           : cupom

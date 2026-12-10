@@ -459,7 +459,7 @@ function BotaoBarraInferior({
       <span className={`relative h-[22px] w-[22px] transition-transform duration-300 ${ativo ? '-translate-y-px scale-105' : ''}`}>
         {icone}
         {aviso && (
-          <span className="pulso-notificacao absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-tinta" />
+          <span className="pulso-notificacao absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-vacuo" />
         )}
       </span>
       <span className="max-w-full truncate">{rotulo}</span>

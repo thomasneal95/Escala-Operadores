@@ -73,7 +73,7 @@ export function QuadroGeral({
       const no = imagem.current;
       if (!no) throw new Error();
       const { toPng } = await import('html-to-image');
-      const opcoes = { pixelRatio: 2, backgroundColor: '#ffffff' };
+      const opcoes = { pixelRatio: 2, backgroundColor: '#05070D' };
       // Se as fontes não puderem ser embutidas, gera com as do sistema.
       const url = await toPng(no, opcoes).catch(() => toPng(no, { ...opcoes, skipFonts: true }));
       const link = document.createElement('a');

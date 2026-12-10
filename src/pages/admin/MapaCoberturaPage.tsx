@@ -303,7 +303,7 @@ export function MapaCoberturaPage() {
                                 x2={largura}
                                 y1={y}
                                 y2={y}
-                                stroke="#e2e8f0"
+                                stroke="rgba(232,238,246,0.1)"
                                 strokeWidth={1}
                               />
                             );
@@ -316,7 +316,7 @@ export function MapaCoberturaPage() {
                                 cy={p.y}
                                 r={5}
                                 fill={corPorProporcao(p.percentual).hex}
-                                stroke="#475569"
+                                stroke="#7D8AA3"
                                 strokeWidth={1}
                               >
                                 <title>{`${formatarData(p.dataInicio)}: ${Math.round(p.percentual * 100)}%`}</title>
@@ -326,7 +326,7 @@ export function MapaCoberturaPage() {
                                 y={altura - 6}
                                 textAnchor="middle"
                                 fontSize="9"
-                                fill="#64748b"
+                                fill="#8E9AB0"
                               >
                                 {formatarDataCurta(p.dataInicio)}
                               </text>

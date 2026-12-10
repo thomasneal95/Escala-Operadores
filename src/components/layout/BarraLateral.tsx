@@ -68,7 +68,7 @@ export function ListaNavegacao<T extends string>({
       {/* Pílula deslizante */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 rounded-xl bg-gradient-to-r from-esmeralda to-esmeralda-dark shadow-[0_10px_24px_-10px_rgba(26,163,107,0.9),inset_0_1px_0_rgba(255,255,255,0.18)] ${
+        className={`pointer-events-none absolute inset-x-0 rounded-xl bg-gradient-to-r from-esmeralda to-esmeralda-dark shadow-[0_10px_30px_-10px_rgba(52,232,160,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] ${
           !animar ? '' : 'transition-[transform,height,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
         } ${pilula.visivel ? 'opacity-100' : 'opacity-0'}`}
         style={{ transform: `translateY(${pilula.y}px)`, height: pilula.h, top: 0 }}
@@ -108,7 +108,7 @@ export function ListaNavegacao<T extends string>({
                   title={recolhida ? item.rotulo : undefined}
                   aria-current={selecionado ? 'page' : undefined}
                   className={`group relative flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors duration-200 ${
-                    selecionado ? 'text-white' : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+                    selecionado ? 'text-vacuo' : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   <span
@@ -118,7 +118,7 @@ export function ListaNavegacao<T extends string>({
                   >
                     {item.icone}
                     {recolhida && contagem > 0 && (
-                      <span className="pulso-notificacao absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-tinta" />
+                      <span className="pulso-notificacao absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-vacuo" />
                     )}
                   </span>
                   <span

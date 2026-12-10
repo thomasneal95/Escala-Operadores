@@ -100,8 +100,8 @@ export function FichaOperador({
                       <span className="font-display text-base font-semibold tabular-nums text-tinta">{fmt.nota(r.nota)}</span>
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      <span className="text-[#0F7A3D]">{pos} positivo{pos === 1 ? '' : 's'}</span> ·{' '}
-                      <span className="text-[#8A3712]">{mel.length} de melhoria</span>
+                      <span className="text-[#5FF0B0]">{pos} positivo{pos === 1 ? '' : 's'}</span> ·{' '}
+                      <span className="text-[#FFB98A]">{mel.length} de melhoria</span>
                       {graves > 0 && <span className="font-medium text-red-700"> · {graves} grave{graves === 1 ? '' : 's'}</span>}
                     </p>
                     {r.resumo && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{r.resumo}</p>}
@@ -196,7 +196,7 @@ function LinhaDeNotas({ notas }: { notas: { data: string; nota: number }[] }) {
           </circle>
           {mostrarRotulo(i) && (
             <>
-              <text x={x(i)} y={y(n.nota) - 9} textAnchor="middle" fontSize={11} fontWeight={600} fill="#101F38">
+              <text x={x(i)} y={y(n.nota) - 9} textAnchor="middle" fontSize={11} fontWeight={600} fill="#E8EEF6">
                 {fmt.nota(n.nota)}
               </text>
               <text x={x(i)} y={altura - 6} textAnchor="middle" fontSize={10} fill={COR.textoMudo}>

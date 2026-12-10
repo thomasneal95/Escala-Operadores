@@ -6,29 +6,29 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 // segunda codificação) — e uma rampa ordinal de laranja para a gravidade.
 
 export const COR = {
-  positivo: '#1AA36B',
-  melhoria: '#E8743B',
-  linha: '#24406B',
+  positivo: '#34E8A0',
+  melhoria: '#FF9A5C',
+  linha: '#6CC4FF',
   linhaFundo: 'rgba(36, 64, 107, 0.08)',
-  grade: '#E6E8EB',
-  eixo: '#CBD2D9',
-  textoMudo: '#8A94A0',
-  vazio: '#EEF1F3',
-  bom: '#0F7A3D',
-  ruim: '#B42318',
-  critico: '#D03B3B',
-  aviso: '#FAB219',
+  grade: '#1A2232',
+  eixo: '#303C53',
+  textoMudo: '#7D8AA3',
+  vazio: '#172031',
+  bom: '#5FF0B0',
+  ruim: '#FF8A80',
+  critico: '#FF6B6B',
+  aviso: '#FFC24D',
 };
 
 export const COR_GRAVIDADE = { baixa: '#EE9A60', media: '#D9692B', alta: '#A8431A' } as const;
 
 // Rampa sequencial (uma cor, claro → escuro) do mapa de calor.
-const RAMPA_CALOR = ['#FBE6D6', '#F5C19C', '#EE9A60', '#D9692B', '#A8431A'];
+const RAMPA_CALOR = ['#2A1A12', '#5C2E16', '#A8431A', '#D9692B', '#EE9A60'];
 
 export function corDoCalor(valor: number, maximo: number) {
   if (valor <= 0 || maximo <= 0) return { fundo: COR.vazio, texto: COR.textoMudo };
   const i = maximo === 1 ? 2 : Math.min(RAMPA_CALOR.length - 1, Math.floor((valor / maximo) * (RAMPA_CALOR.length - 0.001)));
-  return { fundo: RAMPA_CALOR[i], texto: i >= 3 ? '#FFFFFF' : '#3B2416' };
+  return { fundo: RAMPA_CALOR[i], texto: i >= 3 ? '#1A0E06' : '#FFE3CF' };
 }
 
 export const fmt = {
@@ -131,7 +131,7 @@ export function Sparkline({
   largura = 96,
   altura = 28,
   cor = COR.linha,
-  traco = '#B7C1CC',
+  traco = '#4A5670',
 }: {
   valores: (number | null)[];
   largura?: number;
@@ -236,7 +236,7 @@ export function GraficoNota({
                 x={m.left + 6}
                 y={y(mediaPeriodo) + (mediaPeriodo > 8.5 ? 14 : -6)}
                 fontSize={11}
-                fill="#52606D"
+                fill="#8E9AB0"
                 stroke="#fff"
                 strokeWidth={3}
                 paintOrder="stroke"
@@ -264,7 +264,7 @@ export function GraficoNota({
           )}
 
           {foco !== null && (
-            <line x1={x(foco)} x2={x(foco)} y1={m.top} y2={m.top + h} stroke="#52606D" strokeOpacity={0.4} strokeWidth={1} />
+            <line x1={x(foco)} x2={x(foco)} y1={m.top} y2={m.top + h} stroke="#8E9AB0" strokeOpacity={0.4} strokeWidth={1} />
           )}
 
           {pontos.map((p, i) =>
