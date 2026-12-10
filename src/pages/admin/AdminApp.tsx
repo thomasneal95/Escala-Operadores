@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { useAuth } from '../../features/auth/AuthContext';
+import { useTravarRolagem } from '../../hooks/useTravarRolagem';
 import { PainelAdminPage } from './PainelAdminPage';
 import { VisaoAdminPage } from './VisaoAdminPage';
 import { EquipesPage } from './EquipesPage';
@@ -260,6 +261,7 @@ export function AdminApp() {
     )
   );
   const [menuAberto, setMenuAberto] = useState(false);
+  useTravarRolagem(menuAberto);
   const [paletaAberta, setPaletaAberta] = useState(false);
   const [avisosAbertos, setAvisosAbertos] = useState(false);
   // Barra lateral do desktop: recolhida (só ícones) e abre ao passar o mouse;
@@ -562,7 +564,7 @@ export function AdminApp() {
 
       {/* Menu (gaveta) no celular e tablet */}
       <div
-        className={`fixed inset-0 z-50 bg-tinta/50 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-50 touch-none overscroll-none bg-tinta/50 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
           menuAberto ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         onClick={() => setMenuAberto(false)}
@@ -588,7 +590,7 @@ export function AdminApp() {
               ×
             </button>
           </div>
-          <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+          <nav className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-3 pb-4 pt-2">
             <ListaNavegacao grupos={grupos} ativo={abaAtiva} aoSelecionar={selecionarAba} focavel={menuAberto} />
           </nav>
           {rodapeNavegacao(menuAberto, false)}

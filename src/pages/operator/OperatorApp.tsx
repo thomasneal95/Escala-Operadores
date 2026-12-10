@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { useAuth } from '../../features/auth/AuthContext';
+import { useTravarRolagem } from '../../hooks/useTravarRolagem';
 import { AreaColaboradorPage } from './AreaColaboradorPage';
 import { ColegasEquipePage } from './ColegasEquipePage';
 import { HistoricoEscalasPage } from './HistoricoEscalasPage';
@@ -154,6 +155,7 @@ export function OperatorApp() {
     )
   );
   const [maisAberto, setMaisAberto] = useState(false);
+  useTravarRolagem(maisAberto);
   const [paletaAberta, setPaletaAberta] = useState(false);
   const { externo, carregando: carregandoAcesso } = useSouExterno();
   const abasVisiveis = carregandoAcesso ? [] : externo ? abasExterno : abas;
@@ -380,7 +382,7 @@ export function OperatorApp() {
 
       {/* "Mais" — folha que sobe do rodapé, no celular */}
       <div
-        className={`fixed inset-0 z-40 bg-tinta/50 backdrop-blur-[2px] transition-opacity duration-300 sm:hidden ${
+        className={`fixed inset-0 z-40 touch-none overscroll-none bg-tinta/50 backdrop-blur-[2px] transition-opacity duration-300 sm:hidden ${
           maisAberto ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         onClick={() => setMaisAberto(false)}
@@ -390,7 +392,7 @@ export function OperatorApp() {
           role="dialog"
           aria-modal="true"
           aria-label="Mais opções"
-          className={`fundo-navegacao absolute inset-x-0 bottom-0 rounded-t-[1.75rem] px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`fundo-navegacao absolute inset-x-0 bottom-0 max-h-[85dvh] touch-pan-y overflow-y-auto overscroll-contain rounded-t-[1.75rem] px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             maisAberto ? 'translate-y-0' : 'translate-y-full'
           }`}
           onClick={(e) => e.stopPropagation()}

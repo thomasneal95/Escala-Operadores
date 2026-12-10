@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useTravarRolagem } from '../../hooks/useTravarRolagem';
 
 // Busca rápida (⌘K / Ctrl+K): digita o nome de uma tela ou ação e vai direto
 // para ela. Navegável só pelo teclado (setas + Enter, Esc fecha).
@@ -92,12 +93,8 @@ function PaletaAberta({ aoFechar, comandos }: Omit<PaletaComandosProps, 'aberta'
 
   useEffect(() => {
     inputRef.current?.focus();
-    const anterior = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = anterior;
-    };
   }, []);
+  useTravarRolagem(true);
 
   useEffect(() => {
     listaRef.current?.querySelector(`[data-indice="${indiceSeguro}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -167,7 +164,7 @@ function PaletaAberta({ aoFechar, comandos }: Omit<PaletaComandosProps, 'aberta'
           </kbd>
         </div>
 
-        <div ref={listaRef} id="paleta-lista" role="listbox" className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
+        <div ref={listaRef} id="paleta-lista" role="listbox" className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain p-2">
           {resultados.length === 0 && (
             <p className="px-3 py-10 text-center text-sm text-slate-500">Nada encontrado para “{busca}”.</p>
           )}
