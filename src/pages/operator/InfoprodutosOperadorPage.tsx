@@ -15,11 +15,9 @@ import {
   PLANOS_UPSELL,
   PRODUTO_ACADEMY,
   produtosInfoprodutos,
-  VALORES_ACADEMY,
-  VALORES_LIBERADOS,
-  VALOR_CUPOM,
   VALOR_PADRAO,
 } from '../../lib/produtosInfoprodutos';
+import { useValoresInfoprodutos } from '../../features/ganhos/useValoresInfoprodutos';
 
 function hoje() {
   const h = new Date();
@@ -53,6 +51,8 @@ export function InfoprodutosOperadorPage() {
   const [editando, setEditando] = useState<string | null>(null);
   const toast = useToast();
   const confirmar = useConfirm();
+  // Botões de valor liberados pelo admin (tela Comissionamento → Infoprodutos).
+  const { valores: todosValores, ativos } = useValoresInfoprodutos();
   const [novo, setNovo] = useState(academyAtiva);
   const [tipo, setTipo] = useState<'infoproduto' | 'upsell'>('infoproduto');
   const upsell = tipo === 'upsell';
@@ -73,7 +73,9 @@ export function InfoprodutosOperadorPage() {
 
   async function salvar(e: FormEvent) {
     e.preventDefault();
-    if (!(form.valor > 0) || !form.produto.trim() || !form.data) {
+    // O valor padrão pode ter sido desligado pelo admin.
+    const valorForaDaLista = novo && !upsell && !editando && !ativos.some((v) => v.valor === form.valor);
+    if (!(form.valor > 0) || valorForaDaLista || !form.produto.trim() || !form.data) {
       toast(
         upsell ? 'Escolha o plano vendido.' : novo ? 'Escolha o valor da venda.' : 'Preencha a data, o produto e o valor.',
         'erro'
@@ -225,28 +227,23 @@ export function InfoprodutosOperadorPage() {
           </div>
           {/* 4 valores por linha; a última linha fica centralizada. */}
           <div className="mt-3 flex flex-wrap justify-center gap-3">
-            {[...new Set([...VALORES_ACADEMY, ...(editando ? [form.valor] : [])])]
+            {[...new Set([...ativos.map((v) => v.valor), ...(editando ? [form.valor] : [])])]
               .sort((a, b) => a - b)
               .map((valor) => {
-                const liberado = VALORES_LIBERADOS.includes(valor) || (!!editando && valor === form.valor);
                 const escolhido = form.valor === valor;
-                const cupom = valor === VALOR_CUPOM;
+                const cupom = !!todosValores.find((v) => v.valor === valor)?.cupom;
                 const [inteiro, centavos] = valor.toFixed(2).split('.');
                 return (
                   <button
                     key={valor}
                     type="button"
-                    disabled={!liberado}
                     onClick={() => setForm({ ...form, valor })}
-                    title={liberado ? undefined : 'Valor ainda não liberado'}
                     aria-pressed={escolhido}
                     aria-label={`${moeda(valor)}${cupom ? ' com cupom' : ''}`}
                     className={`relative flex h-[76px] w-[calc(25%-0.5625rem)] flex-col items-center justify-center rounded-xl border transition-all duration-200 ease-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-esmeralda focus-visible:ring-offset-2 ${
                       escolhido
                         ? 'border-esmeralda/60 bg-gradient-to-br from-tinta-light to-tinta-950 text-white shadow-[0_10px_30px_-12px_rgba(52,232,160,0.55)]'
-                        : !liberado
-                          ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
-                          : cupom
+                        : cupom
                             ? 'border-dashed border-ceruleo/60 bg-ceruleo-light/40 text-tinta hover:-translate-y-0.5 hover:border-ceruleo hover:shadow-md'
                             : 'border-slate-200 bg-white text-tinta hover:-translate-y-0.5 hover:border-tinta/25 hover:shadow-md'
                     }`}

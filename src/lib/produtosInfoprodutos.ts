@@ -16,18 +16,14 @@ const PRODUTOS_ANTIGOS = [
 // continuam aparecendo com o nome que tinham).
 export const produtosInfoprodutos = () => (academyAtiva() ? [PRODUTO_ACADEMY] : PRODUTOS_ANTIGOS);
 
-// Valores (US$) que o operador pode escolher ao registrar a venda, em ordem
-// crescente.
-export const VALORES_ACADEMY = [37, 57, 67, 77.6, 97, 147, 167];
-
-// Valor com o cupom de desconto (recuperação de lead).
+// Os botões de valor (US$) do formulário ficam no banco
+// (valores_infoprodutos) e o admin liga/desliga na tela de Infoprodutos.
+// Esta lista só é usada se o banco não responder.
+export const VALORES_ACADEMY = [37, 57, 67, 77.6, 83.5, 97, 147, 167];
 export const VALOR_CUPOM = 77.6;
 
 // Valor que já vem marcado numa venda nova.
 export const VALOR_PADRAO = 97;
-
-// Valores já liberados para seleção. Para bloquear um valor, tire-o daqui.
-export const VALORES_LIBERADOS = [...VALORES_ACADEMY];
 
 // Upsell: planos com valor fixo. A comissão (5%) fica inteira com quem
 // vendeu. Os mesmos nomes e valores estão no banco (valor_plano_upsell).

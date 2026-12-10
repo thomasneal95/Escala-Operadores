@@ -7,6 +7,7 @@ import {
 } from '../../features/schedules/useVendasInfoprodutos';
 import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { SecaoRecolhivel } from '../../components/SecaoRecolhivel';
+import { ValoresInfoprodutosEditor } from './ValoresInfoprodutosEditor';
 import { PERCENTUAL_UPSELL, PLANOS_UPSELL, produtosInfoprodutos } from '../../lib/produtosInfoprodutos';
 
 type TipoVenda = 'infoproduto' | 'upsell';
@@ -148,6 +149,16 @@ export function InfoprodutosComissao({
           </button>
         ))}
       </div>
+
+      {!upsell && (
+        <SecaoRecolhivel
+          titulo="Valores do formulário"
+          descricao="Ligue, desligue ou crie os botões de valor (cupons) que os operadores veem"
+          padraoAberta={false}
+        >
+          <ValoresInfoprodutosEditor />
+        </SecaoRecolhivel>
+      )}
 
       <div className="rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="font-display font-semibold text-tinta">
