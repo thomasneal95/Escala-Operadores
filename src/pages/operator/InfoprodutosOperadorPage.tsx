@@ -216,13 +216,22 @@ export function InfoprodutosOperadorPage() {
             </p>
           </div>
         </div>
-        <div className="text-sm text-slate-700">
-          Valor (US$)
-          <div className="mt-1 flex flex-wrap gap-2">
-            {[...VALORES_ACADEMY, ...(VALORES_ACADEMY.includes(form.valor) || !editando ? [] : [form.valor])].map(
-              (valor) => {
+        <div>
+          <div className="flex items-baseline justify-between">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-slate-500">
+              Valor da venda
+            </span>
+            <span className="font-display text-sm font-medium tabular-nums text-tinta">{moeda(form.valor)}</span>
+          </div>
+          {/* 4 valores por linha; a última linha fica centralizada. */}
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
+            {[...new Set([...VALORES_ACADEMY, ...(editando ? [form.valor] : [])])]
+              .sort((a, b) => a - b)
+              .map((valor) => {
                 const liberado = VALORES_LIBERADOS.includes(valor) || (!!editando && valor === form.valor);
                 const escolhido = form.valor === valor;
+                const cupom = valor === VALOR_CUPOM;
+                const [inteiro, centavos] = valor.toFixed(2).split('.');
                 return (
                   <button
                     key={valor}
@@ -230,24 +239,42 @@ export function InfoprodutosOperadorPage() {
                     disabled={!liberado}
                     onClick={() => setForm({ ...form, valor })}
                     title={liberado ? undefined : 'Valor ainda não liberado'}
-                    className={`min-w-20 rounded-md border px-4 py-2 font-medium tabular-nums transition ${
+                    aria-pressed={escolhido}
+                    aria-label={`${moeda(valor)}${cupom ? ' com cupom' : ''}`}
+                    className={`relative flex h-[76px] w-[calc(25%-0.5625rem)] flex-col items-center justify-center rounded-xl border transition-all duration-200 ease-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-esmeralda focus-visible:ring-offset-2 ${
                       escolhido
-                        ? 'border-esmeralda bg-esmeralda text-white'
-                        : liberado
-                          ? 'border-slate-300 bg-white text-tinta hover:bg-slate-50'
-                          : 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300'
+                        ? 'border-tinta bg-gradient-to-br from-tinta-light to-tinta-950 text-white shadow-lg'
+                        : !liberado
+                          ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
+                          : cupom
+                            ? 'border-dashed border-ceruleo/60 bg-ceruleo-light/40 text-tinta hover:-translate-y-0.5 hover:border-ceruleo hover:shadow-md'
+                            : 'border-slate-200 bg-white text-tinta hover:-translate-y-0.5 hover:border-tinta/25 hover:shadow-md'
                     }`}
                   >
-                    {moeda(valor)}
-                    {valor === VALOR_CUPOM && (
-                      <span className={`ml-1 text-xs font-normal ${escolhido ? 'text-white/80' : 'text-slate-400'}`}>
-                        com cupom
+                    {escolhido && (
+                      <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-esmeralda">
+                        <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" aria-hidden="true">
+                          <path d="M2.5 6.2 5 8.5l4.5-5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    )}
+                    <span className="font-numero text-[21px] font-light leading-none tracking-[-0.03em] tabular-nums sm:text-[24px]">
+                      <span className="mr-0.5 align-[0.7em] text-[11px] font-normal opacity-50">$</span>
+                      {inteiro}
+                      {centavos !== '00' && <span className="text-sm opacity-70 sm:text-base">,{centavos}</span>}
+                    </span>
+                    {cupom && (
+                      <span
+                        className={`mt-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.2em] ${
+                          escolhido ? 'text-esmeralda' : 'text-ceruleo'
+                        }`}
+                      >
+                        cupom
                       </span>
                     )}
                   </button>
                 );
-              }
-            )}
+              })}
           </div>
         </div>
           </>

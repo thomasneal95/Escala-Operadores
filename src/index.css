@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300&display=swap');
 
 @import "tailwindcss";
 
@@ -20,6 +20,8 @@
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Números em destaque (ex.: seletor de valores dos infoprodutos). */
+  --font-numero: "Sora", ui-sans-serif, system-ui, sans-serif;
 
   /* Cantos um pouco mais generosos em todo o site */
   --radius-sm: 0.3rem;
