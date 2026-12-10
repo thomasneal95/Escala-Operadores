@@ -1,3 +1,4 @@
+import { NumeroAnimado } from '../../components/visual/NumeroAnimado';
 import { usePainelAdmin } from '../../features/schedules/usePainelAdmin';
 import { Skeleton } from '../../components/Skeleton';
 import { InstalarAppCard } from '../../components/InstalarAppCard';
@@ -114,7 +115,7 @@ export function PainelAdminPage({ aoNavegar }: PainelAdminPageProps) {
               <div className="mt-4">
                 <p className="text-slate-600">
                   <span className="font-display text-2xl font-semibold text-tinta">
-                    {dados.colaboradoresQueEnviaram}
+                    <NumeroAnimado valor={dados.colaboradoresQueEnviaram} />
                   </span>{' '}
                   de {dados.totalColaboradoresAtivos} colaboradores já enviaram disponibilidade
                 </p>
@@ -149,7 +150,7 @@ export function PainelAdminPage({ aoNavegar }: PainelAdminPageProps) {
                   <>
                     <p className="text-slate-600">
                       <span className="font-display text-2xl font-semibold text-tinta">
-                        {dados.escalasPreenchidas}
+                        <NumeroAnimado valor={dados.escalasPreenchidas} />
                       </span>{' '}
                       de {dados.vagasTotais} vagas preenchidas
                     </p>
@@ -218,7 +219,7 @@ export function PainelAdminPage({ aoNavegar }: PainelAdminPageProps) {
           className="rounded-lg border border-slate-200 bg-white p-5 text-left transition hover:border-slate-300"
         >
           <p className="font-display text-3xl font-semibold text-tinta">
-            {dados.totalColaboradoresAtivos}
+            <NumeroAnimado valor={dados.totalColaboradoresAtivos} />
           </p>
           <p className="mt-1 text-sm text-slate-500">Colaboradores ativos</p>
         </button>
@@ -227,7 +228,7 @@ export function PainelAdminPage({ aoNavegar }: PainelAdminPageProps) {
           className="rounded-lg border border-slate-200 bg-white p-5 text-left transition hover:border-slate-300"
         >
           <p className="font-display text-3xl font-semibold text-tinta">
-            {dados.totalEquipesAtivas}
+            <NumeroAnimado valor={dados.totalEquipesAtivas} />
           </p>
           <p className="mt-1 text-sm text-slate-500">Equipes ativas</p>
         </button>

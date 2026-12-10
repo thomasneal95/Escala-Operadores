@@ -10,6 +10,7 @@ import { MinhaEscalaPage } from './MinhaEscalaPage';
 import { MeuRodizio } from '../../components/MeuRodizio';
 import { InstalarAppCard } from '../../components/InstalarAppCard';
 import { AtivarNotificacoesCard } from '../../components/AtivarNotificacoesCard';
+import { EclipseContagem } from '../../components/visual/EclipseContagem';
 
 function SecaoCalendario() {
   const { urlHttps, urlWebcal, carregando } = useCalendarioToken();
@@ -88,6 +89,7 @@ export function AreaColaboradorPage() {
 
   return (
     <div>
+      {periodoDoResumo && <EclipseContagem periodo={periodoDoResumo} />}
       <InstalarAppCard />
       <AtivarNotificacoesCard textoExtra="Saiba na hora quando sua escala sair, quando chegar um pedido de troca e quando suas vendas forem conferidas." />
       {colaboradorId && periodoDoResumo && (

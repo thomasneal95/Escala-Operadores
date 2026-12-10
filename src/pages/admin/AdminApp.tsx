@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useTravarRolagem } from '../../hooks/useTravarRolagem';
+import { FundoVivo } from '../../components/visual/FundoVivo';
 import { PainelAdminPage } from './PainelAdminPage';
 import { VisaoAdminPage } from './VisaoAdminPage';
 import { EquipesPage } from './EquipesPage';
@@ -397,6 +398,7 @@ export function AdminApp() {
 
   return (
     <div className="fundo-app min-h-screen">
+      <FundoVivo />
       {/* Barra lateral do desktop */}
       <aside
         onMouseEnter={() => setSobreMenu(true)}

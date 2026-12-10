@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useTravarRolagem } from '../../hooks/useTravarRolagem';
+import { FundoVivo } from '../../components/visual/FundoVivo';
 import { AreaColaboradorPage } from './AreaColaboradorPage';
 import { ColegasEquipePage } from './ColegasEquipePage';
 import { HistoricoEscalasPage } from './HistoricoEscalasPage';
@@ -261,6 +262,7 @@ export function OperatorApp() {
 
   return (
     <div className="fundo-app min-h-screen">
+      <FundoVivo />
       {!carregandoAcesso && !externo && <TourOperador />}
 
       {/* Cabeçalho — só no celular (desktop usa a barra lateral) */}

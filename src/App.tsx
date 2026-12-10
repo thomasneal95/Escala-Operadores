@@ -3,6 +3,7 @@ import { FeedbackProvider } from './components/FeedbackProvider';
 import { LoginPage } from './pages/LoginPage';
 import { OperatorApp } from './pages/operator/OperatorApp';
 import { AdminApp } from './pages/admin/AdminApp';
+import { useBrilhoCartoes } from './hooks/useBrilhoCartoes';
 
 function ConteudoAutenticado() {
   const { perfil, acessandoComo, voltarAoAdmin } = useAuth();
@@ -58,6 +59,7 @@ function ConteudoPrincipal() {
 }
 
 function App() {
+  useBrilhoCartoes();
   return (
     <AuthProvider>
       <FeedbackProvider>
