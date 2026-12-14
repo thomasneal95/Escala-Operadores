@@ -9,6 +9,11 @@ import { useConfirm, useToast } from '../../components/FeedbackProvider';
 import { SecaoRecolhivel } from '../../components/SecaoRecolhivel';
 import { ValoresInfoprodutosEditor } from './ValoresInfoprodutosEditor';
 import { PERCENTUAL_UPSELL, PLANOS_UPSELL, produtosInfoprodutos } from '../../lib/produtosInfoprodutos';
+import {
+  COMISSAO_FIXA_INFOPRODUTO,
+  INICIO_COMISSAO_FIXA_INFOPRODUTO,
+  comissaoDaVenda,
+} from '../../../supabase/functions/_shared/calculoFechamento';
 
 type TipoVenda = 'infoproduto' | 'upsell';
 
@@ -48,7 +53,7 @@ export function InfoprodutosComissao({
   const upsell = tipo === 'upsell';
   const vendas = info.vendas.filter((v) => v.tipo === tipo);
   const excluidas = info.excluidas.filter((v) => v.tipo === tipo);
-  const pct = upsell ? PERCENTUAL_UPSELL : percentual;
+  const comissao = (v: VendaInfoproduto) => comissaoDaVenda(v, percentual);
   const pendentesPorTipo = (t: TipoVenda) => info.vendas.filter((v) => v.tipo === t && v.status === 'pendente').length;
 
   async function depois(resultado: { erro: string | null }, sucesso: string) {
@@ -111,6 +116,19 @@ export function InfoprodutosComissao({
     ? vendas.filter((v) => (v.email_lead ?? '').toLowerCase().includes(termo))
     : vendas;
   const total = confirmadas.reduce((s, v) => s + v.valor, 0);
+  const totalComissao = confirmadas.reduce((s, v) => s + comissao(v), 0);
+  // Regra no título: upsell é percentual; infoproduto passou a valor fixo
+  // por venda em 14/12/2026 (o mês da virada mostra as duas).
+  const pctTexto = (p: number) => `${Math.round(p * 1000) / 10}%`;
+  const fixoTexto = `${moeda(COMISSAO_FIXA_INFOPRODUTO)} por venda`;
+  const mesVirada = INICIO_COMISSAO_FIXA_INFOPRODUTO.slice(0, 7);
+  const regraComissao = upsell
+    ? pctTexto(PERCENTUAL_UPSELL)
+    : mes.slice(0, 7) > mesVirada
+      ? fixoTexto
+      : mes.slice(0, 7) < mesVirada
+        ? pctTexto(percentual)
+        : `${pctTexto(percentual)} até 13/12, depois ${fixoTexto}`;
   const agrupar = (chave: (v: VendaInfoproduto) => string) => {
     const mapa = new Map<string, { nome: string; qtd: number; valor: number }>();
     for (const v of confirmadas) {
@@ -254,7 +272,7 @@ export function InfoprodutosComissao({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Cartao titulo="Vendas confirmadas" valor={String(confirmadas.length)} />
         <Cartao titulo="Total vendido" valor={moeda(total)} />
-        <Cartao titulo={`Comissão (${Math.round(pct * 1000) / 10}%)`} valor={moeda(total * pct)} />
+        <Cartao titulo={`Comissão (${regraComissao})`} valor={moeda(totalComissao)} />
       </div>
 
       {confirmadas.length > 0 && (
@@ -331,7 +349,7 @@ export function InfoprodutosComissao({
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">{moeda(v.valor)}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-slate-600">
-                    {v.status === 'confirmada' ? moeda(v.valor * pct) : '—'}
+                    {v.status === 'confirmada' ? moeda(comissao(v)) : '—'}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     {/* Recusada por engano (ou corrigida depois): volta a valer. */}

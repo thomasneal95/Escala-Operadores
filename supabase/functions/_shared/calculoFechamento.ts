@@ -21,7 +21,8 @@
 //   - Total a pagar = Salário × (1 + taxa).
 //   - "Comissão própria" (FTDs da pessoa em dias úteis × valor) é só
 //     informativa — não entra no salário.
-//   - Infoprodutos: cada venda gera `percentual_infoproduto` do valor,
+//   - Infoprodutos: cada venda gera `percentual_infoproduto` do valor (a
+//     partir de INICIO_COMISSAO_FIXA_INFOPRODUTO, 14/12/2026: US$ 2 fixos),
 //     dividido igualmente entre todos da equipe do vendedor na data; no fim
 //     de semana, só entre quem da equipe teve FTD no dia, mais quem vendeu
 //     (o externo pago por FTD, ex.: João, fica com tudo). Soma no salário.
@@ -257,6 +258,22 @@ export const INICIO_DIVISAO_PELA_ESCALA = '2026-12-05';
 // Comissão do upsell: individual, de quem vendeu.
 export const PERCENTUAL_UPSELL = 0.05;
 
+// A partir desta data cada venda de infoproduto gera um valor fixo de
+// comissão (US$ 2), não mais um percentual do valor. Vendas anteriores
+// seguem com configuracao_comissao.percentual_infoproduto. Upsell não muda.
+export const INICIO_COMISSAO_FIXA_INFOPRODUTO = '2026-12-14';
+export const COMISSAO_FIXA_INFOPRODUTO = 2;
+
+// Comissão gerada por uma venda (antes da divisão com a equipe).
+export function comissaoDaVenda(
+  venda: { data: string; valor: number; tipo?: 'infoproduto' | 'upsell' },
+  percentualInfoproduto: number,
+): number {
+  if (venda.tipo === 'upsell') return venda.valor * PERCENTUAL_UPSELL;
+  if (venda.data >= INICIO_COMISSAO_FIXA_INFOPRODUTO) return COMISSAO_FIXA_INFOPRODUTO;
+  return venda.valor * percentualInfoproduto;
+}
+
 export interface EntradaFechamento {
   mes: string; // YYYY-MM-01
   vendas: Venda[];
@@ -482,7 +499,7 @@ export function calcularFechamento(entrada: EntradaFechamento): ResultadoFechame
   for (const venda of entrada.infoprodutos ?? []) {
     if (venda.data < mes || venda.data > fimDoMes) continue;
     const upsell = venda.tipo === 'upsell';
-    const comissao = venda.valor * (upsell ? PERCENTUAL_UPSELL : config.percentual_infoproduto);
+    const comissao = comissaoDaVenda(venda, config.percentual_infoproduto);
     const nome = normalizarNome(venda.operador);
     const c = colaboradorNaData(nome, venda.data);
     const externo = externoPorNome.get(nome);
