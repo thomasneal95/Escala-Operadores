@@ -82,6 +82,10 @@ export function InfoprodutosOperadorPage() {
       );
       return;
     }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email_lead.trim())) {
+      toast(form.email_lead.trim() ? 'Confira o e-mail do lead: parece estar incompleto.' : 'Informe o e-mail do lead.', 'erro');
+      return;
+    }
     const { erro } = editando ? await editar(editando, form) : await registrar(form);
     if (erro) {
       toast(erro, 'erro');
@@ -325,9 +329,10 @@ export function InfoprodutosOperadorPage() {
           </>
         )}
         <label className="block text-sm text-slate-700">
-          E-mail do lead <span className="text-slate-400">(opcional)</span>
+          E-mail do lead
           <input
             type="email"
+            required
             value={form.email_lead}
             onChange={(e) => setForm({ ...form, email_lead: e.target.value })}
             className={campo}
