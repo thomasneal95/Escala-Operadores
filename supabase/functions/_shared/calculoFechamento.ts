@@ -22,7 +22,8 @@
 //   - "Comissão própria" (FTDs da pessoa em dias úteis × valor) é só
 //     informativa — não entra no salário.
 //   - Infoprodutos: cada venda gera `percentual_infoproduto` do valor (a
-//     partir de INICIO_COMISSAO_FIXA_INFOPRODUTO, 14/12/2026: US$ 2 fixos),
+//     partir de INICIO_COMISSAO_FIXA_INFOPRODUTO, 14/12/2026: US$ 2 fixos
+//     abaixo de US$ 100 e 2% do valor de US$ 100 para cima),
 //     dividido igualmente entre todos da equipe do vendedor na data; no fim
 //     de semana, só entre quem da equipe teve FTD no dia, mais quem vendeu
 //     (o externo pago por FTD, ex.: João, fica com tudo). Soma no salário.
@@ -258,11 +259,14 @@ export const INICIO_DIVISAO_PELA_ESCALA = '2026-12-05';
 // Comissão do upsell: individual, de quem vendeu.
 export const PERCENTUAL_UPSELL = 0.05;
 
-// A partir desta data cada venda de infoproduto gera um valor fixo de
-// comissão (US$ 2), não mais um percentual do valor. Vendas anteriores
-// seguem com configuracao_comissao.percentual_infoproduto. Upsell não muda.
+// A partir desta data a venda de infoproduto abaixo de US$ 100 gera US$ 2
+// fixos de comissão, e a de US$ 100 ou mais gera 2% do valor. Vendas
+// anteriores seguem com configuracao_comissao.percentual_infoproduto.
+// Upsell não muda.
 export const INICIO_COMISSAO_FIXA_INFOPRODUTO = '2026-12-14';
 export const COMISSAO_FIXA_INFOPRODUTO = 2;
+export const LIMITE_COMISSAO_FIXA_INFOPRODUTO = 100;
+export const PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE = 0.02;
 
 // Comissão gerada por uma venda (antes da divisão com a equipe).
 export function comissaoDaVenda(
@@ -270,7 +274,11 @@ export function comissaoDaVenda(
   percentualInfoproduto: number,
 ): number {
   if (venda.tipo === 'upsell') return venda.valor * PERCENTUAL_UPSELL;
-  if (venda.data >= INICIO_COMISSAO_FIXA_INFOPRODUTO) return COMISSAO_FIXA_INFOPRODUTO;
+  if (venda.data >= INICIO_COMISSAO_FIXA_INFOPRODUTO) {
+    return venda.valor < LIMITE_COMISSAO_FIXA_INFOPRODUTO
+      ? COMISSAO_FIXA_INFOPRODUTO
+      : venda.valor * PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE;
+  }
   return venda.valor * percentualInfoproduto;
 }
 

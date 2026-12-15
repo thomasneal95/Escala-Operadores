@@ -973,7 +973,7 @@ function FormularioParametros({
         </label>
         {numero('hora_virada_dia', 'Virada do dia (vendas antes desta hora contam no dia anterior)', '1')}
         <label className="block text-sm text-slate-700">
-          Comissão sobre infoprodutos até 13/12/2026 (%) — desde 14/12 é US$ 2 fixo por venda
+          Comissão sobre infoprodutos até 13/12/2026 (%) — desde 14/12: US$ 2 abaixo de US$ 100 e 2% de US$ 100 para cima
           <input
             type="number"
             step="0.1"

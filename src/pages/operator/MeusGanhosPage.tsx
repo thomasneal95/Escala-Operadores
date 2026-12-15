@@ -3,7 +3,11 @@ import { useMeuFechamento, type MeuFechamento } from '../../features/ganhos/useM
 import { useMeusRecibos, type Recibo } from '../../features/ganhos/useMeusRecibos';
 import { useAuth } from '../../features/auth/AuthContext';
 import { dataBr, mesAtual, moeda, nomeDoMes, tituloDoMes } from '../../lib/formatoPortal';
-import { COMISSAO_FIXA_INFOPRODUTO } from '../../../supabase/functions/_shared/calculoFechamento';
+import {
+  COMISSAO_FIXA_INFOPRODUTO,
+  LIMITE_COMISSAO_FIXA_INFOPRODUTO,
+  PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE,
+} from '../../../supabase/functions/_shared/calculoFechamento';
 import { SeletorMes } from '../../components/SeletorMes';
 
 // Aba "Meus ganhos": prévia do mês (mesmo cálculo do fechamento), como a
@@ -117,7 +121,9 @@ function ComoFunciona({ dados }: { dados: MeuFechamento }) {
           FTD naquele dia.
         </li>
         <li>
-          <strong>Infoprodutos:</strong> cada venda gera <strong>{moeda(COMISSAO_FIXA_INFOPRODUTO)}</strong> de comissão (até 13/12/2026 era {pct}% do
+          <strong>Infoprodutos:</strong> cada venda abaixo de {moeda(LIMITE_COMISSAO_FIXA_INFOPRODUTO)} gera{' '}
+          <strong>{moeda(COMISSAO_FIXA_INFOPRODUTO)}</strong> de comissão, e a partir de {moeda(LIMITE_COMISSAO_FIXA_INFOPRODUTO)},{' '}
+          <strong>{Math.round(PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE * 100)}% do valor</strong> (até 13/12/2026 era {pct}% do
           valor), dividido entre todos da equipe de quem vendeu. No fim
           de semana, só entre quem vendeu e quem da equipe teve pelo menos um FTD naquele dia.
         </li>

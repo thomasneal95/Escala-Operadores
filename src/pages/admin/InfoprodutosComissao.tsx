@@ -12,6 +12,8 @@ import { PERCENTUAL_UPSELL, PLANOS_UPSELL, produtosInfoprodutos } from '../../li
 import {
   COMISSAO_FIXA_INFOPRODUTO,
   INICIO_COMISSAO_FIXA_INFOPRODUTO,
+  LIMITE_COMISSAO_FIXA_INFOPRODUTO,
+  PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE,
   comissaoDaVenda,
 } from '../../../supabase/functions/_shared/calculoFechamento';
 
@@ -118,9 +120,9 @@ export function InfoprodutosComissao({
   const total = confirmadas.reduce((s, v) => s + v.valor, 0);
   const totalComissao = confirmadas.reduce((s, v) => s + comissao(v), 0);
   // Regra no título: upsell é percentual; infoproduto passou a valor fixo
-  // por venda em 14/12/2026 (o mês da virada mostra as duas).
+  // por faixa de valor em 14/12/2026 (o mês da virada mostra as duas).
   const pctTexto = (p: number) => `${Math.round(p * 1000) / 10}%`;
-  const fixoTexto = `${moeda(COMISSAO_FIXA_INFOPRODUTO)} por venda`;
+  const fixoTexto = `${moeda(COMISSAO_FIXA_INFOPRODUTO)} abaixo de ${moeda(LIMITE_COMISSAO_FIXA_INFOPRODUTO)}, ${pctTexto(PERCENTUAL_INFOPRODUTO_ACIMA_LIMITE)} acima`;
   const mesVirada = INICIO_COMISSAO_FIXA_INFOPRODUTO.slice(0, 7);
   const regraComissao = upsell
     ? pctTexto(PERCENTUAL_UPSELL)
